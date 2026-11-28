@@ -60,6 +60,8 @@ curl -H "Authorization: Bearer $CRON_SECRET" \
   "https://galgame.krzvv.com/api/cron/sync-content?dry_run=1"
 ```
 
+> 生产部署于自有服务器 `46.250.228.163`（Coolify Docker standalone，已从 Vercel 迁出），日常同步由 Coolify Scheduled Task 执行，数据源直连同网络 `http://backend:3111/api/posts/latest`。Cloudflare `krzvv.com` 已关闭 Bot Fight Mode，放行 verified bots 与正常浏览器。
+
 核心环境变量：
 
 ```dotenv

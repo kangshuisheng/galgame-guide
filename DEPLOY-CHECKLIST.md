@@ -76,6 +76,8 @@ curl -s -H "Authorization: Bearer $CRON_SECRET" \
 # 需要改走备用方案（见第 6 节）
 ```
 
+> 生产环境已于 2026-11-28 从 Vercel（402 DEPLOYMENT_DISABLED）迁至 `46.250.228.163`（Coolify Docker standalone），日常同步由 Coolify Scheduled Task 调容器内 `127.0.0.1:3000/api/cron/sync-content` 完成；Cloudflare `krzvv.com` 已关闭 Bot Fight Mode。
+
 ## 2.1 自动同步怎么跑（部署后确认一次）
 
 - `vercel.json` 的 cron 每天 **03:00（东八区，UTC 19:00）** 请求 `/api/cron/sync-content`。
