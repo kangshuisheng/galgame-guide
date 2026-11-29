@@ -69,7 +69,7 @@ export function SiteFooter() {
 
         <div className="miao-footer-bottom">
           <p>© {new Date().getFullYear()} 旮旯喵评 · {siteConfig.englishName}</p>
-          <p>资料仅供参考 · 不提供游戏文件</p>
+          <p>官方域名：galgame.krzvv.com · 其他域名上的同名内容与本站无关 · 资料仅供参考</p>
         </div>
       </div>
     </footer>

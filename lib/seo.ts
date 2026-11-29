@@ -242,12 +242,26 @@ export const buildGameStructuredData = (game: GameRecord) => {
         ],
       },
       {
+        "@type": "Organization",
+        "@id": `${homeUrl}#organization`,
+        name: siteConfig.name,
+        url: homeUrl,
+        sameAs: [
+          "https://www.krzvv.com",
+          "https://tv.krzvv.com",
+          "https://nav.krzvv.com",
+          "https://gal.krzvv.com",
+          "https://collection.krzvv.com",
+        ],
+      },
+      {
         "@type": "WebSite",
         "@id": websiteId,
         url: homeUrl,
         name: siteConfig.name,
         description: siteConfig.description,
         inLanguage: "zh-CN",
+        publisher: { "@id": `${homeUrl}#organization` },
       },
     ],
   };
