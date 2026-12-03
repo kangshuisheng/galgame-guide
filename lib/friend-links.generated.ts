@@ -15,7 +15,7 @@ export const FRIEND_LINKS: FriendLink[] = [
   {
     "name": "KrzACG 官网入口",
     "url": "https://krzacg.net",
-    "description": "KrzACG 地址发布页：主站打不开时的回家页，列主站、导航、搜索、备用入口与更新频道。",
+    "description": "KrzACG 地址发布页：主站打不开时的回家页，按「进主站（线路 A/B）」与「找不到入口（导航 A/B/C）」分区。",
     "adult": false
   },
   {
