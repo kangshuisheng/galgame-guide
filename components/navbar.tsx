@@ -10,13 +10,17 @@ const navLinks = [
   { href: "/", label: "首页", section: "home" },
   { href: "/archive", label: "资料库", section: "archive" },
   { href: "/review", label: "喵评", section: "review" },
-  { href: "/about", label: "关于", section: "about" },
-  { href: "/contact", label: "联系", section: "contact" },
+  { href: "/collections", label: "合集", section: "collections" },
+  { href: "/sites", label: "导航", section: "sites" },
+  { href: "/guide", label: "指南", section: "guide" },
 ];
 
 function currentSection(pathname: string) {
   if (pathname === "/") return "home";
   if (pathname.startsWith("/review")) return "review";
+  if (pathname.startsWith("/collections")) return "collections";
+  if (pathname.startsWith("/sites") || pathname.startsWith("/download")) return "sites";
+  if (pathname.startsWith("/guide")) return "guide";
   if (pathname === "/about" || pathname === "/privacy" || pathname === "/terms") return "about";
   if (pathname === "/contact") return "contact";
   // 作品详情、归档、搜索都属于「资料库」模块。

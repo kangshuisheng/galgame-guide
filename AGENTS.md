@@ -28,6 +28,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ### Architecture
 - On-demand ISR for `app/[slug]/page.tsx`; unknown slugs return 404.
+- 2026-12-03 已合并原独立静态卫星站 `gal-landing`（`/sites` `/download` `/guide`）与 `gal-collections`（`/collections`，合集跳转经 `/go?collection=` 出站隔离），旧域 `gal.krzvv.com` / `collection.krzvv.com` 通过 Cloudflare 301 汇流至本站。
 - Data source: Turso DB (primary); catalog pages expose only source-backed fields.
 - Content pipeline: `scripts/sync-content.mjs` fetches catalog fields from the API and writes them to DB; it does not generate guide text.
 - 作品档案页统一 `noindex, follow`；sitemap 只提交首页、索引和说明页。

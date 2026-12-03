@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 
-import { buildMainSiteFriendUrl, buildMainSiteGameUrl } from "@/lib/config";
+import { resolveCollectionSourceSlug } from "@/lib/collections";
+import {
+  buildMainSiteCollectionUrl,
+  buildMainSiteFriendUrl,
+  buildMainSiteGameUrl,
+} from "@/lib/config";
 
 /**
  * 出站跳转。主站域名不进 HTML。
@@ -10,11 +15,11 @@ import { buildMainSiteFriendUrl, buildMainSiteGameUrl } from "@/lib/config";
  * `https://www.krzacg.com/post/xxx`，等于在 3,138 个页面上反复声明
  * 「我和那个成人站是一伙的」—— 这正是要被连坐的地方。
  *
- * 现在 HTML 里只有同源的 `/go?to=xxx`。robots.txt 把 /go 设为 disallow，
+ * 现在 HTML 里只有同源的 `/go?to=xxx` 或 `/go?collection=xxx`。robots.txt 把 /go 设为 disallow，
  * 爬虫不会来请求，也就永远看不到 302 的目标；就算跟过来了，响应头也带
  * X-Robots-Tag: noindex, nofollow。
  *
- * 这不是对用户隐藏：按钮上写的就是「去下载页」，点了就跳，人和爬虫看到的
+ * 这不是对用户隐藏：按钮上写的就是「去下载页 / 打开榜单」，点了就跳，人和爬虫看到的
  * 跳转目标完全一致 —— 只是 URL 没有印在 HTML 里。
  */
 export const dynamic = "force-dynamic";
@@ -23,11 +28,19 @@ export const dynamic = "force-dynamic";
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 
 export function GET(request: Request) {
-  const to = new URL(request.url).searchParams.get("to") ?? "";
+  const params = new URL(request.url).searchParams;
+  const to = params.get("to") ?? "";
+  const collection = params.get("collection") ?? "";
 
   let target: string | null = null;
-  if (to === "site") target = buildMainSiteFriendUrl();
-  else if (OBJECT_ID.test(to)) target = buildMainSiteGameUrl(to);
+  if (collection) {
+    const sourceSlug = resolveCollectionSourceSlug(collection);
+    if (sourceSlug) target = buildMainSiteCollectionUrl(sourceSlug);
+  } else if (to === "site") {
+    target = buildMainSiteFriendUrl();
+  } else if (OBJECT_ID.test(to)) {
+    target = buildMainSiteGameUrl(to);
+  }
 
   if (!target) {
     return NextResponse.json({ error: "invalid target" }, { status: 400 });

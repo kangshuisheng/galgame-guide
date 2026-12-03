@@ -28,6 +28,10 @@ export async function SiteFooter() {
               <li><Link href="/">网站首页</Link></li>
               <li><Link href="/archive">资料库 · 全部作品</Link></li>
               <li><Link href="/review">喵评 · 猫猫推荐</Link></li>
+              <li><Link href="/collections">合集 · 精选榜单</Link></li>
+              <li><Link href="/sites">导航 · 网站大全</Link></li>
+              <li><Link href="/download">下载入口与清单</Link></li>
+              <li><Link href="/guide">新手指南</Link></li>
             </ul>
           </div>
 

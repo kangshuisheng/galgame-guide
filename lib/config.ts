@@ -93,3 +93,23 @@ export const buildMainSiteGameUrl = (sourceId: string) => {
   url.searchParams.set("utm_campaign", "game_deeplink");
   return url.toString();
 };
+
+const encodeCollectionSlug = (slug: string) =>
+  Array.from(slug)
+    .map((ch) =>
+      /[A-Za-z]/.test(ch)
+        ? `%${ch.charCodeAt(0).toString(16).toUpperCase()}`
+        : encodeURIComponent(ch),
+    )
+    .join("");
+
+export const buildMainSiteCollectionUrl = (sourceSlug: string) => {
+  const url = new URL(
+    `/collections/${encodeCollectionSlug(sourceSlug)}`,
+    siteConfig.mainSiteUrl,
+  );
+  url.searchParams.set("utm_source", "guide");
+  url.searchParams.set("utm_medium", "referral");
+  url.searchParams.set("utm_campaign", "collection_hub");
+  return url.toString();
+};
