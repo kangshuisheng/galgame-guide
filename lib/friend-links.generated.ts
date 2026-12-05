@@ -19,21 +19,21 @@ export const FRIEND_LINKS: FriendLink[] = [
     "adult": false
   },
   {
-    "name": "Galgame 入口导航",
-    "url": "https://gal.krzvv.com",
-    "description": "Galgame 入口导航：本站生态、资料、资源与工具分类，常用入口优先自家站点，附 KrzACG 主站备用地址。",
-    "adult": false
-  },
-  {
-    "name": "Galgame 合集榜",
-    "url": "https://collection.krzvv.com",
-    "description": "Galgame 合集推荐：14 个年度、评分与汉化榜单，点进主站看完整清单。",
+    "name": "KrzACG 运行状态",
+    "url": "https://krzacg.net/status",
+    "description": "主站、备用线路及核心服务的实时在线状态监控。",
     "adult": false
   },
   {
     "name": "KRZNAV 网站导航",
-    "url": "https://nav.krzvv.com",
+    "url": "https://nav.krznav.com",
     "description": "网站导航，分 ACG 二次元、AI 工具、Web3 三个模块。",
+    "adult": false
+  },
+  {
+    "name": "KRZVV 影视",
+    "url": "https://www.krzvv.com",
+    "description": "KRZTV 纯 SFW 落地页（www.krzvv.com），内容日更，只导流 tv.krzvv.com 与 galgame/gal/collection/nav 等 SFW 站。",
     "adult": false
   }
 ];

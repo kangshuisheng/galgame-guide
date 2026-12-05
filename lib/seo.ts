@@ -249,7 +249,7 @@ export const buildGameStructuredData = (game: GameRecord) => {
         sameAs: [
           "https://www.krzvv.com",
           "https://tv.krzvv.com",
-          "https://nav.krzvv.com",
+          "https://nav.krznav.com",
           "https://gal.krzvv.com",
           "https://collection.krzvv.com",
         ],
