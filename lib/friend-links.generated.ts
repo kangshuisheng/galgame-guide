@@ -26,7 +26,7 @@ export const FRIEND_LINKS: FriendLink[] = [
   },
   {
     "name": "KRZNAV 网站导航",
-    "url": "https://nav.krznav.com",
+    "url": "https://krznav.com",
     "description": "网站导航，分 ACG 二次元、AI 工具、Web3 三个模块。",
     "adult": false
   },

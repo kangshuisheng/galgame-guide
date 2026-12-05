@@ -78,8 +78,8 @@ export const DIRECTORY_SITES: DirectorySite[] = [
   {
     slug: "nav",
     name: "KRZNAV 网站导航",
-    url: "https://nav.krznav.com/",
-    domain: "nav.krznav.com",
+    url: "https://krznav.com/",
+    domain: "krznav.com",
     group: "own",
     own: true,
     desc: "KRZ 生态的网站索引，按二次元、AI 与 Web3 分类整理站点，适合继续找工具站和资料站。",
