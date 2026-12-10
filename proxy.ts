@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { slugRedirects } from "@/lib/generated-redirects";
 
 export const config = {
-  matcher: ["/((?!api|_next|static|go|favicon.ico|sitemap.xml|robots.txt|indexnow-key.txt).*)"],
+  matcher: ["/((?!api|_next|static|go|favicon.ico|robots.txt|indexnow-key.txt).*)"],
 };
 
 const ALLOWED_SEARCH_BOTS =
