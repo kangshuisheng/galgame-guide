@@ -28,7 +28,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ### Architecture
 - On-demand ISR for `app/[slug]/page.tsx`; unknown slugs return 404.
-- 2026-12-03 已合并原独立静态卫星站 `gal-landing`（`/sites` `/download` `/guide`）与 `gal-collections`（`/collections`，合集跳转经 `/go?collection=` 出站隔离），旧域 `gal.krzvv.com` / `collection.krzvv.com` 通过 Cloudflare 301 汇流至本站。
+- 2026-12-03 已合并原独立静态卫星站 `gal-landing`（`/sites` `/download` `/guide`）与 `gal-collections`（`/collections`，合集跳转经 `/go?collection=` 出站隔离），2026-12-10 主站从旧域 `galgame.krzvv.com` 迁至洁净独立域 `sskche.com`。
 - Data source: Turso DB (primary); catalog pages expose only source-backed fields.
 - Content pipeline: `scripts/sync-content.mjs` fetches catalog fields from the API and writes them to DB; it does not generate guide text.
 - 作品档案页统一 `noindex, follow`；sitemap 只提交首页、索引和说明页。
@@ -44,7 +44,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - `CRON_SECRET` 配置后 cron 只认 `Authorization: Bearer`；未配置时退回 Vercel Cron 的 UA 识别（UA 可伪造，生产必须配置）。
 
 ### 反爬 / Cloudflare（2026-11-28 更新）
-- 生产域名 `galgame.krzvv.com` 托管在自有服务器 `46.250.228.163`（Coolify Docker standalone），Cloudflare `krzvv.com` zone 橙云代理（A 记录 `46.250.228.163`），SSL/TLS 模式 **Full (strict)**。已从 Vercel（Free 额度触发 402 DEPLOYMENT_DISABLED）迁出。
+- 生产域名 `sskche.com`（2026-12-10 从 `galgame.krzvv.com` 迁出）托管在自有服务器 `46.250.228.163`（Coolify Docker standalone），Cloudflare `sskche.com` zone 橙云代理（A 记录 `46.250.228.163`），SSL/TLS 模式 **Full (strict)**。已从 Vercel（Free 额度触发 402 DEPLOYMENT_DISABLED）迁出。
 - **Bot Fight Mode 已关闭（`fight_mode=false`）**：Free 版 BFM 会误杀 Bingbot 及国内手机访客；改由自定义 WAF 规则拦截未验证爬虫 UA，同时豁免 `cf.client.bot` 且不强制 `sec-fetch-mode`（避免误杀 QQ 浏览器/国产移动 WebView）。
 - 日常增量同步（`/api/cron/sync-content`）由 Coolify Scheduled Task 每天 `0 19 * * *`（北京时间 03:00）调用本机容器 `http://127.0.0.1:3000/api/cron/sync-content` 执行，`CONTENT_SOURCE_API_URL` 走同网络内网 `http://backend:3111/api/posts/latest`。
 - 不要开 `ai_bots_protection=block`：它与 `ai_training` 联动，会让 Cloudflare 重写 robots.txt，对 SEO 有代价。

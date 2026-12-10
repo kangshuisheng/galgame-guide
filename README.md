@@ -57,10 +57,10 @@ pnpm content:sync --dry-run       # 只统计，不写库
 
 ```bash
 curl -H "Authorization: Bearer $CRON_SECRET" \
-  "https://galgame.krzvv.com/api/cron/sync-content?dry_run=1"
+  "https://sskche.com/api/cron/sync-content?dry_run=1"
 ```
 
-> 生产部署于自有服务器 `46.250.228.163`（Coolify Docker standalone，已从 Vercel 迁出），日常同步由 Coolify Scheduled Task 执行，数据源直连同网络 `http://backend:3111/api/posts/latest`。Cloudflare `krzvv.com` 已关闭 Bot Fight Mode，放行 verified bots 与正常浏览器。
+> 生产部署于自有服务器 `46.250.228.163`（Coolify Docker standalone，已从 Vercel 迁出），生产域名 `sskche.com`（Cloudflare `sskche.com` zone 橙云代理，已关闭 Bot Fight Mode，放行 verified bots 与正常浏览器），日常同步由 Coolify Scheduled Task 执行，数据源直连同网络 `http://backend:3111/api/posts/latest`。
 
 核心环境变量：
 
