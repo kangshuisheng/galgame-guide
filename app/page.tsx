@@ -56,26 +56,51 @@ export default async function HomePage() {
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    name: buildHomeTitle(),
-    description: buildHomeDescription(),
-    url: siteConfig.siteUrl,
-    about: [
-      "Galgame Guide",
-      "Galgame 游戏库",
-      "视觉小说目录",
-      "作品标签",
-      "视觉小说",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${siteConfig.siteUrl}/#website`,
+        name: siteConfig.name,
+        alternateName: ["SSKChe", "Galgame Guide"],
+        url: siteConfig.siteUrl,
+        description: buildHomeDescription(),
+        inLanguage: "zh-CN",
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${siteConfig.siteUrl}/archive?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "CollectionPage",
+        "@id": `${siteConfig.siteUrl}/#collection`,
+        name: buildHomeTitle(),
+        description: buildHomeDescription(),
+        url: siteConfig.siteUrl,
+        isPartOf: { "@id": `${siteConfig.siteUrl}/#website` },
+        about: [
+          "绅士快车",
+          "SSKChe",
+          "Galgame Guide",
+          "Galgame 游戏库",
+          "视觉小说目录",
+          "作品标签",
+          "视觉小说",
+        ],
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: featuredGames.map((game, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            url: `${siteConfig.siteUrl}/${game.slug}`,
+            name: game.title,
+          })),
+        },
+      },
     ],
-    mainEntity: {
-      "@type": "ItemList",
-      itemListElement: featuredGames.map((game, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        url: `${siteConfig.siteUrl}/${game.slug}`,
-        name: game.title,
-      })),
-    },
   };
 
   return (
@@ -89,16 +114,16 @@ export default async function HomePage() {
           <div className="miao-home-copy">
             <span className="miao-kicker">
               <span className="miao-kicker-dot" aria-hidden="true" />
-              GALGAME GUIDE · 猫猫资料库
+              SSKCHE · GALGAME 资料库
             </span>
-            <h1 className="miao-home-masthead">旮旯喵评</h1>
+            <h1 className="miao-home-masthead">绅士快车</h1>
             <p className="miao-home-tagline">
-              猫猫先替你查清楚，
+              先替你查清楚，
               <span>再告诉你值不值得玩。</span>
             </p>
             <p className="miao-home-lede">
               收录 {allGames.length} 部 Galgame 与视觉小说。资料库里查简介、类型、平台和版本，
-              喵评里看猫猫的结论、亮点、不足和适合谁——一个站，一条线走完。
+              快车评测里看五维评分、亮点、不足和适合谁——一个站，一条线走完。
             </p>
 
             <form action="/archive" method="get" className="miao-search">
@@ -140,7 +165,7 @@ export default async function HomePage() {
           </div>
           <div className="miao-stat">
             <strong>{reviewCount}</strong>
-            <span>篇猫猫喵评</span>
+            <span>篇精选评测</span>
           </div>
           <div className="miao-stat">
             <strong>每天</strong>
@@ -163,15 +188,15 @@ export default async function HomePage() {
           </Link>
 
           <Link href="/review" className="miao-module-card miao-module-card--coral">
-            <span className="miao-module-kicker">GALGAME MEOW REVIEW · 喵评</span>
-            <h2 className="miao-module-title">再看猫猫怎么评</h2>
+            <span className="miao-module-kicker">SSKCHE REVIEW · 快车评测</span>
+            <h2 className="miao-module-title">再看口碑怎么评</h2>
             <p className="miao-module-copy">
               剧情、角色、音乐、美术、系统五维打分。先看结论，再看它适不适合你。
               {topReview ? ` 本期最高分是《${topReview.title}》${topReview.overall.toFixed(1)} 分。` : ""}
             </p>
             <div className="miao-module-foot">
-              <span className="miao-module-count">{reviewCount} 篇喵评</span>
-              <span className="miao-module-link">翻喵评本 →</span>
+              <span className="miao-module-count">{reviewCount} 篇评测</span>
+              <span className="miao-module-link">翻看评测 →</span>
             </div>
           </Link>
         </section>
@@ -228,7 +253,7 @@ export default async function HomePage() {
               },
               {
                 title: "看简介和标签",
-                body: "什么类型、哪个平台、什么版本、多久更新过，都写在页面上。有喵评的还能直接看评分。",
+                body: "什么类型、哪个平台、什么版本、多久更新过，都写在页面上。有评测的还能直接看评分。",
               },
               {
                 title: "去下载页",

@@ -10,15 +10,17 @@ import { REVIEW_OG_IMAGE } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-const pageTitle = "旮旯喵评｜Galgame 推荐与评测";
+const pageTitle = "快车评测｜Galgame 推荐与评分｜绅士快车 SSKChe";
 const pageDescription =
-  "旮旯喵评是猫猫编辑部的 Galgame 推荐与评测栏目：不写攻略，只给结论。按剧情、角色、音乐、美术、系统五个维度打分，告诉你一部作品值不值得玩、适合谁玩。";
+  "快车评测是绅士快车（SSKChe）的 Galgame 推荐与评测栏目：不写攻略，只给结论。按剧情、角色、音乐、美术、系统五个维度打分，告诉你一部作品值不值得玩、适合谁玩。";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
   description: pageDescription,
   keywords: [
-    "旮旯喵评",
+    "快车评测",
+    "绅士快车",
+    "SSKChe",
     "Galgame 品鉴",
     "Galgame 评测",
     "Galgame 评分",
@@ -61,7 +63,7 @@ export default async function ReviewIndexPage() {
         "@type": "ListItem",
         position: index + 1,
         url: `${siteConfig.siteUrl}/review/${review.slug}`,
-        name: `${review.title} 喵评`,
+        name: `${review.title} 评测`,
       })),
     },
   };
@@ -78,12 +80,12 @@ export default async function ReviewIndexPage() {
           <div className="review-hero-copy">
             <div className="review-kicker">
               <span className="review-kicker-dot" aria-hidden="true" />
-              {reviewBrand.english} · 猫猫编辑部
+              {reviewBrand.english} · 绅士快车编辑部
             </div>
             <h1 className="review-masthead">{reviewBrand.name}</h1>
             <p className="review-tagline">
-              猫猫先替你玩一遍，
-              <span>再告诉你值不值得。</span>
+              先替你查清口碑与亮点，
+              <span>再告诉你值不值得玩。</span>
             </p>
             <p className="review-lede">
               不写攻略，只给结论。每部作品按剧情、角色、音乐、美术、系统五个维度打分，
@@ -107,7 +109,7 @@ export default async function ReviewIndexPage() {
         {topReview ? (
           <section className="review-top-pick" aria-labelledby="review-top-pick-title">
             <div className="review-top-pick-head">
-              <span className="review-kicker">本期猫选</span>
+              <span className="review-kicker">本期精选</span>
               <span className="review-top-pick-rank">TOP 1</span>
             </div>
             <Link href={`/review/${topReview.slug}`} className="review-top-pick-link">
@@ -115,7 +117,7 @@ export default async function ReviewIndexPage() {
                 <h2 id="review-top-pick-title">{topReview.title}</h2>
                 <p className="review-top-pick-review-title">{topReview.reviewTitle}</p>
                 <p className="review-top-pick-verdict">{topReview.verdict}</p>
-                <span className="review-card-link">打开完整喵评 <span aria-hidden="true">→</span></span>
+                <span className="review-card-link">查看完整评测 <span aria-hidden="true">→</span></span>
               </div>
               <div className="review-score-stamp review-score-stamp--hero">
                 <strong>{topReview.overall.toFixed(1)}</strong>
@@ -125,7 +127,7 @@ export default async function ReviewIndexPage() {
           </section>
         ) : (
           <section className="review-empty review-paper">
-            <p>猫猫还在整理第一批评测，先去作品库逛逛吧。</p>
+            <p>编辑部还在整理第一批评测，先去作品库逛逛吧。</p>
             <Link href="/archive" className="review-inline-link">查看全部作品 →</Link>
           </section>
         )}
@@ -133,10 +135,10 @@ export default async function ReviewIndexPage() {
         <section className="review-tiers" aria-labelledby="review-tiers-title">
           <div className="review-section-head">
             <div>
-              <span className="review-kicker">猫猫分级</span>
+              <span className="review-kicker">口碑分级</span>
               <h2 id="review-tiers-title">从夯到拉</h2>
             </div>
-            <p>分数是猫猫编辑部的结论，不是销量排行，也不是唯一标准。</p>
+            <p>分数是编辑部的参考结论，不是销量排行，也不是唯一标准。</p>
           </div>
           <div className="review-tier-row">
             {REVIEW_TIERS.map((tier) => (
@@ -151,8 +153,8 @@ export default async function ReviewIndexPage() {
         <section className="review-list" aria-labelledby="review-list-title">
           <div className="review-section-head">
             <div>
-              <span className="review-kicker">全部收藏</span>
-              <h2 id="review-list-title">猫猫的喵评本</h2>
+              <span className="review-kicker">全部收录</span>
+              <h2 id="review-list-title">快车评测本</h2>
             </div>
             <p>先看结论，再看它适不适合你。分数从高到低排。</p>
           </div>
@@ -165,7 +167,7 @@ export default async function ReviewIndexPage() {
             </div>
           ) : (
             <div className="review-empty review-paper">
-              <p>还没有已发布的喵评。</p>
+              <p>还没有已发布的评测。</p>
               <Link href="/archive" className="review-inline-link">先看作品库 →</Link>
             </div>
           )}
@@ -175,7 +177,7 @@ export default async function ReviewIndexPage() {
           <div>
             <p className="review-cta-title">想先查作品资料？</p>
             <p className="review-cta-copy">
-              喵评只写结论；作品简介、类型标签、平台和下载入口都在资料库。
+              评测只写结论；作品简介、类型标签、平台和下载入口都在资料库。
             </p>
           </div>
           <Link href="/archive" className="review-cta-button">

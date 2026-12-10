@@ -17,27 +17,24 @@ const sharedKeywords = [
  */
 const TITLE_MAX = 70;
 
-const BRAND_SUFFIX = " | 旮旯喵评";
+const BRAND_SUFFIX = " | SSKChe";
 
 /**
  * 全站共用的分享图。
- *
- * 2026-11-09 全站视觉统一后重新生成：奶油纸底 + 墨线猫猫 + 旮旯喵评字标，
- * 和站内纸页主题一致。public/og.png（1200×630）。
  */
 export const OG_IMAGE = {
   url: "/og.png",
   width: 1200,
   height: 630,
-  alt: "旮旯喵评（Galgame Guide）· Galgame 与视觉小说作品库",
+  alt: "绅士快车（SSKChe）· Galgame 与视觉小说作品库",
 };
 
-/** 喵评模块的专属分享图；全站默认分享图见 OG_IMAGE。 */
+/** 评测模块的专属分享图；全站默认分享图见 OG_IMAGE。 */
 export const REVIEW_OG_IMAGE = {
   url: "/review-og.png",
   width: 1200,
   height: 630,
-  alt: "旮旯喵评 · 猫猫先替你玩一遍，再告诉你值不值得",
+  alt: "绅士快车（SSKChe）· 先替你查清口碑与亮点，再告诉你值不值得玩",
 };
 
 const KANA = /[\u3040-\u309f\u30a0-\u30ff]/;
@@ -122,17 +119,18 @@ export const buildGameHeadline = (game: GameRecord) => {
 
 export const buildGameDescription = (game: GameRecord) => {
   const tags = game.tags.slice(0, 4).join("、") || "视觉小说";
+  const baseText = game.aiIntro || game.summary;
   let unique: string;
-  if (game.summary && game.summary.length >= 80) {
-    unique = game.summary.length > 100 ? game.summary.slice(0, 100) + "..." : game.summary;
+  if (baseText && baseText.length >= 80) {
+    unique = baseText.length > 110 ? baseText.slice(0, 110) + "..." : baseText;
   } else {
-    unique = `${game.title} 是一款融合 ${tags} 元素的视觉小说作品。${game.summary || ""}`.trim();
-    if (unique.length > 100) {
-      unique = unique.slice(0, 100) + "...";
+    unique = `${game.title} 是一款融合 ${tags} 元素的视觉小说作品。${baseText || ""}`.trim();
+    if (unique.length > 110) {
+      unique = unique.slice(0, 110) + "...";
     }
   }
 
-  return `${unique} — 在旮旯喵评资料库查看简介、类型标签和下载入口。`;
+  return `${unique} — 在绅士快车 SSKChe 资料库查看简介、类型标签与作品信息。`;
 };
 
 export const buildGameKeywords = (game: GameRecord) => [
@@ -160,15 +158,16 @@ const toIsoDateTime = (value: string) => {
 };
 
 export const buildHomeTitle = () =>
-  "Galgame 游戏库｜旮旯喵评";
+  "Galgame 与视觉小说资料库｜绅士快车 SSKChe";
 
 export const buildHomeDescription = () =>
-  "旮旯喵评（Galgame Guide）收录 3800 多部 Galgame 与视觉小说，可按作品名、类型、平台和语言查找。每部都有简介、类型标签、版本和更新时间，找到想玩的直接跳下载页。";
+  "绅士快车（SSKChe）收录 4700+ Galgame 与视觉小说资料，支持按作品名、题材、平台和语言查找，并提供客观五维评测与精选合集榜。";
 
 export const buildHomeKeywords = () => [
   ...sharedKeywords,
+  "绅士快车",
+  "SSKChe",
   "Galgame Guide",
-  "旮旯喵评",
   "Galgame 游戏网站",
   "Galgame 游戏库",
   "Galgame 大全",
@@ -246,13 +245,7 @@ export const buildGameStructuredData = (game: GameRecord) => {
         "@id": `${homeUrl}#organization`,
         name: siteConfig.name,
         url: homeUrl,
-        sameAs: [
-          "https://www.krzvv.com",
-          "https://tv.krzvv.com",
-          "https://krznav.com",
-          "https://gal.krzvv.com",
-          "https://collection.krzvv.com",
-        ],
+        sameAs: ["https://krznav.com"],
       },
       {
         "@type": "WebSite",

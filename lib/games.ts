@@ -163,19 +163,57 @@ const safeQuery = async <T>(
  */
 const ALL_GAMES_TTL_MS = 5 * 60 * 1000;
 
-let allGamesCache: { at: number; value: GameRecord[] } | null = null;
-let allGamesInFlight: Promise<GameRecord[]> | null = null;
+interface GamesCacheEntry {
+  at: number;
+  value: GameRecord[];
+  bySlug: Map<string, GameRecord>;
+  updatedMs: Map<string, number>;
+  searchIndex: Map<string, string>;
+}
 
-export const getAllGames = cache(async (): Promise<GameRecord[]> => {
+let allGamesCache: GamesCacheEntry | null = null;
+let allGamesInFlight: Promise<GamesCacheEntry> | null = null;
+
+function buildCacheEntry(games: GameRecord[]): GamesCacheEntry {
+  const bySlug = new Map<string, GameRecord>();
+  const updatedMs = new Map<string, number>();
+  const searchIndex = new Map<string, string>();
+  for (const game of games) {
+    bySlug.set(game.slug, game);
+    const ms = Date.parse(game.updatedAt);
+    updatedMs.set(game.slug, Number.isFinite(ms) ? ms : 0);
+    searchIndex.set(
+      game.slug,
+      [game.title, game.aiIntro ?? "", game.summary, ...game.tags]
+        .join("\n")
+        .toLocaleLowerCase("zh-CN"),
+    );
+  }
+  return {
+    at: Date.now(),
+    value: games,
+    bySlug,
+    updatedMs,
+    searchIndex,
+  };
+}
+
+export function invalidateGamesCache() {
+  allGamesCache = null;
+}
+
+const getGamesCacheEntry = cache(async (): Promise<GamesCacheEntry> => {
   if (allGamesCache && Date.now() - allGamesCache.at < ALL_GAMES_TTL_MS) {
-    return allGamesCache.value;
+    return allGamesCache;
   }
   // 并发请求共用同一次扫描，避免冷启动时几十个请求同时打库
   if (allGamesInFlight) return allGamesInFlight;
 
   allGamesInFlight = safeQuery(
     async () => {
-      const result = await db.execute("SELECT * FROM games ORDER BY published_at DESC");
+      const result = await db.execute(
+        "SELECT source_id, slug, title, summary, tags, views, created_at, updated_at, source_hash, ai_intro, ai_points, ai_generated_at FROM games ORDER BY published_at DESC",
+      );
       const allowedTags = buildAllowedTags(result.rows.map((row) => parseTags(row.tags)));
       const games = result.rows.map((row) => mapRowToGame(row, allowedTags));
       return dedupeBySourceId(games);
@@ -186,12 +224,20 @@ export const getAllGames = cache(async (): Promise<GameRecord[]> => {
     allGamesInFlight = null;
     // 空结果基本只有一种原因：数据库冷启动或网络抖动。
     // 缓存它会让整站空 5 分钟，所以宁可返回上一份旧数据。
-    if (value.length === 0) return allGamesCache?.value ?? [];
-    allGamesCache = { at: Date.now(), value };
-    return value;
+    if (value.length === 0) {
+      return allGamesCache ?? buildCacheEntry([]);
+    }
+    const entry = buildCacheEntry(value);
+    allGamesCache = entry;
+    return entry;
   });
 
   return allGamesInFlight;
+});
+
+export const getAllGames = cache(async (): Promise<GameRecord[]> => {
+  const entry = await getGamesCacheEntry();
+  return entry.value;
 });
 
 export const getRecentSlugs = cache(async (limit = 200): Promise<string[]> => {
@@ -259,20 +305,23 @@ export const findGames = cache(
   }): Promise<{ games: GameRecord[]; total: number }> => {
     const normalizedQuery = query.trim().toLocaleLowerCase("zh-CN");
     const normalizedTag = tag.trim().toLocaleLowerCase("zh-CN");
-    const allGames = await getAllGames();
-    const filtered = allGames.filter((game) => {
-      const tags = game.tags.map((item) => item.toLocaleLowerCase("zh-CN"));
-      const matchesTag = !normalizedTag || tags.includes(normalizedTag);
-      const haystack = [game.title, game.summary, ...game.tags]
-        .join("\n")
-        .toLocaleLowerCase("zh-CN");
-      return matchesTag && (!normalizedQuery || haystack.includes(normalizedQuery));
+    const entry = await getGamesCacheEntry();
+    const filtered = entry.value.filter((game) => {
+      if (normalizedTag) {
+        const hasTag = game.tags.some(
+          (item) => item.toLocaleLowerCase("zh-CN") === normalizedTag,
+        );
+        if (!hasTag) return false;
+      }
+      if (!normalizedQuery) return true;
+      const haystack = entry.searchIndex.get(game.slug) ?? "";
+      return haystack.includes(normalizedQuery);
     });
 
     filtered.sort((a, b) => {
       if (sort === "popular") return b.views - a.views;
       if (sort === "title") return a.title.localeCompare(b.title, "zh-CN");
-      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+      return (entry.updatedMs.get(b.slug) ?? 0) - (entry.updatedMs.get(a.slug) ?? 0);
     });
 
     const safePage = Math.max(1, page);
@@ -312,8 +361,8 @@ export const getFeaturedGames = cache(async (limit = 9): Promise<GameRecord[]> =
 export const getGameBySlug = cache(async (slug: string): Promise<GameRecord | null> => {
   return safeQuery(
     async () => {
-      const games = await getAllGames();
-      return games.find((game) => game.slug === slug) ?? null;
+      const entry = await getGamesCacheEntry();
+      return entry.bySlug.get(slug) ?? null;
     },
     null,
     `getGameBySlug(${slug})`

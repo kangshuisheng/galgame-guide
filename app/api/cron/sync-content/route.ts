@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 
 import { siteConfig } from "@/lib/config";
 import { db } from "@/lib/db";
+import { invalidateGamesCache } from "@/lib/games";
 import { submitSlugs } from "@/lib/indexnow.mjs";
 import { runCatalogSync } from "@/lib/sync/engine.mjs";
 
@@ -58,8 +59,10 @@ export async function GET(request: Request) {
 
     // 数据变了就让发现面立即重建，不必等 1h 的 ISR 窗口。
     if (!dryRun) {
+      invalidateGamesCache();
       revalidatePath("/");
       revalidatePath("/archive");
+      revalidatePath("/sitemap.xml");
 
       // 作品页是 24h 的 ISR 缓存，新增/更新的帖子必须逐个失效，
       // 否则新页面的内容要等一天才生效。

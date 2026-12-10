@@ -87,7 +87,7 @@ function mapRow(row: RawRow): ReviewRecord {
     similar: parseSimilar(row.similar),
     faq: parseFaq(row.faq),
     body: parseStringArray(row.body),
-    author: String(row.author ?? "旮旯喵评编辑部"),
+    author: String(row.author ?? "绅士快车编辑部"),
     publishedAt: String(row.published_at ?? ""),
     updatedAt: String(row.updated_at ?? ""),
   };
@@ -128,6 +128,10 @@ const REVIEW_QUERY = `
 
 let allReviewsCache: { at: number; value: ReviewRecord[] } | null = null;
 let allReviewsInFlight: Promise<ReviewRecord[]> | null = null;
+
+export function invalidateReviewsCache() {
+  allReviewsCache = null;
+}
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

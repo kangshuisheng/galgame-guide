@@ -11,7 +11,7 @@ export function ReviewCard({ review }: { review: ReviewRecord }) {
     <Link href={`/review/${review.slug}`} className="review-card">
       <span className="review-card-tape" aria-hidden="true" />
       <div className="review-card-top">
-        <span className="review-card-kicker">猫猫喵评</span>
+        <span className="review-card-kicker">快车评测</span>
         <span className="review-score-stamp review-score-stamp--small">
           <strong>{review.overall.toFixed(1)}</strong>
           <small>{tier.label}</small>
@@ -39,7 +39,7 @@ export function ReviewCard({ review }: { review: ReviewRecord }) {
             </>
           ) : null}
         </p>
-        <span className="review-card-link">翻开喵评 <span aria-hidden="true">→</span></span>
+        <span className="review-card-link">查看评测 <span aria-hidden="true">→</span></span>
       </div>
     </Link>
   );

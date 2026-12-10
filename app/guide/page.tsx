@@ -94,7 +94,7 @@ export default function GuidePage() {
           <p>
             不知道先玩什么时，可以先翻{" "}
             <Link href="/collections" className="miao-section-link">Galgame 合集榜</Link> 或{" "}
-            <Link href="/review" className="miao-section-link">旮旯喵评</Link>；确定作品名后，
+            <Link href="/review" className="miao-section-link">快车评测</Link>；确定作品名后，
             在 <Link href="/archive" className="miao-section-link">作品资料库</Link> 或{" "}
             <Link href="/sites#wiki" className="miao-section-link">资料与百科导航</Link> 核对版本、
             语言和平台，再到 <Link href="/download" className="miao-section-link">下载入口指南</Link> 选择合适渠道。

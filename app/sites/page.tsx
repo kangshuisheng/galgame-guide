@@ -111,17 +111,17 @@ export default function SitesPage() {
 
         <section className="miao-paper miao-hub-entry-box" aria-labelledby="official-entry-box">
           <div>
-            <span className="miao-hub-eyebrow">KRZACG 主站入口</span>
-            <h2 id="official-entry-box">找主站或备用线路，先看这里</h2>
+            <span className="miao-hub-eyebrow">官方地址发布页与状态中心</span>
+            <h2 id="official-entry-box">找可用入口或备用线路，先看这里</h2>
             <p>
-              下面地址可复制到浏览器直接打开；如果主站打不开或响应慢，直接访问官方地址发布页与状态中心{" "}
+              下面地址可复制到浏览器直接打开；如果线路响应较慢，可随时通过官方地址发布页与状态中心{" "}
               <a href="https://krzacg.net/" target="_blank" rel="noopener noreferrer" className="miao-section-link">
                 krzacg.net ↗
-              </a>
-              。
+              </a>{" "}
+              查看实时在线线路。
             </p>
           </div>
-          <CopyAddressBox address="www.krzacg.com" />
+          <CopyAddressBox address="krzacg.net" />
         </section>
 
         {SITE_GROUPS.map((group) => {

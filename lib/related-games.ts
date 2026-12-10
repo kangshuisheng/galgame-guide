@@ -3,7 +3,7 @@ import type { GameRecord } from "@/lib/types/game";
 export function getRelatedGames(
   currentGame: GameRecord,
   games: GameRecord[],
-  limit = 3
+  limit = 6
 ) {
   const currentTags = new Set(currentGame.tags);
 

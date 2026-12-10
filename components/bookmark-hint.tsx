@@ -16,7 +16,7 @@ import { useState } from "react";
  * 这段仍然印着旧地址，等于把用户的书签全指向一个我们控制不了子域名的域。
  */
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://galgame.krzvv.com"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://sskche.com"
 ).replace(/\/+$/, "");
 const SITE_HOST = new URL(SITE_URL).host;
 

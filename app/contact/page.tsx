@@ -4,11 +4,11 @@ import { OG_IMAGE } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "免责声明",
-  description: "旮旯喵评的免责声明与内容使用说明。",
+  description: "绅士快车（SSKChe）的免责声明与内容使用说明。",
   alternates: { canonical: "/contact" },
   openGraph: {
     title: "免责声明",
-    description: "旮旯喵评的免责声明与内容使用说明。",
+    description: "绅士快车（SSKChe）的免责声明与内容使用说明。",
     url: "/contact",
     type: "website",
     images: [OG_IMAGE],
@@ -30,7 +30,7 @@ export default function ContactPage() {
         <article className="miao-paper miao-legal">
           <h2>免责声明 (Disclaimer)</h2>
           <p>
-            1. <strong>内容性质</strong>：旮旯喵评（以下简称“本站”）提供游戏作品的资料与索引，
+            1. <strong>内容性质</strong>：绅士快车（SSKChe，以下简称“本站”）提供游戏作品的资料与索引，
             不对具体版本、兼容性或可玩性作出承诺。
           </p>
           <p>

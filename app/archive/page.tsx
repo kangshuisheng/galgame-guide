@@ -25,14 +25,14 @@ export async function generateMetadata({
   return {
     title: "Galgame 游戏大全｜全部作品",
     description:
-      "浏览旮旯喵评资料库收录的全部 Galgame 与视觉小说，可按作品名、题材或平台查找，也能按热度和更新时间排序。",
+      "浏览绅士快车 SSKChe 资料库收录的全部 Galgame 与视觉小说，可按作品名、题材或平台查找，也能按热度和更新时间排序。",
     alternates: {
       canonical: buildCanonicalPath("archive"),
     },
     openGraph: {
       title: "全部作品",
       description:
-        "浏览旮旯喵评资料库收录的全部 Galgame 与视觉小说，可按作品名、题材或平台查找，也能按热度和更新时间排序。",
+        "浏览绅士快车 SSKChe 资料库收录的全部 Galgame 与视觉小说，可按作品名、题材或平台查找，也能按热度和更新时间排序。",
       url: buildCanonicalPath("archive"),
       type: "website",
       images: [OG_IMAGE],
@@ -119,7 +119,7 @@ export default async function ArchivePage({
           <h1>全部作品</h1>
           <p>
             按作品名、题材或平台查找，也能按热度或更新时间排序。当前共 {total} 部，
-            其中带「喵评」印章的作品，点进去就能看猫猫的评分和结论。
+            其中带「评测」印章的作品，点进去就能看五维评分和结论。
           </p>
         </header>
 

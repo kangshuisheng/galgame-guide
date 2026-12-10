@@ -30,10 +30,10 @@ export async function RelatedGames({ games }: { games: GameRecord[] }) {
             <Link key={game.slug} href={`/${game.slug}`} className="miao-related-link">
               <div>
                 <h3>{game.title}</h3>
-                <p>{game.summary}</p>
+                <p>{game.aiIntro ?? game.summary}</p>
               </div>
               <span className="miao-related-meta">
-                {review ? `喵评 ${review.overall.toFixed(1)}` : "查看资料"} ↗
+                {review ? `评测 ${review.overall.toFixed(1)}` : "查看资料"} ↗
               </span>
             </Link>
           );

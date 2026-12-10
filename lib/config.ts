@@ -4,32 +4,36 @@ import { INDEXNOW_KEY } from "@/lib/indexnow.mjs";
 
 const vercelHost =
   process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL ?? "";
-const defaultSiteUrl = vercelHost ? `https://${vercelHost}` : "http://localhost:3000";
+const defaultSiteUrl = vercelHost
+  ? `https://${vercelHost}`
+  : process.env.NODE_ENV === "production"
+    ? "https://sskche.com"
+    : "http://localhost:3000";
 
 const stripTrailingSlash = (value: string) => value.replace(/\/+$/, "");
 
 /**
- * 旮旯喵评的站点品牌。
+ * 绅士快车（SSKChe）的站点品牌。
  *
- * 一个项目只保留一套对外品牌：旮旯喵评（Galgame Guide）。
- * 「资料库」和「喵评」是同一品牌下的两个模块，共用纸页视觉与导航；
+ * 一个项目只保留一套对外品牌：绅士快车（SSKChe · Galgame Guide）。
+ * 「资料库」和「快车评测」是同一品牌下的两个模块，共用纸页视觉与导航；
  * 不再把 review 当成独立子站，也不让两种 UI 各说各话。
  */
 export const reviewBrand = {
-  name: "旮旯喵评",
-  english: "GALGAME MEOW REVIEW",
-  tagline: "猫猫先替你玩一遍，再告诉你值不值得。",
+  name: "快车评测",
+  english: "SSKCHE REVIEW",
+  tagline: "先替你查清口碑与亮点，再告诉你值不值得玩。",
   description:
-    "旮旯喵评是 Galgame 与视觉小说的推荐评测栏目：不写攻略，只给结论，按剧情、角色、音乐、美术、系统五个维度打分。",
-  editorialTeam: "旮旯喵评编辑部",
+    "绅士快车（SSKChe）Galgame 与视觉小说推荐评测栏目：不写攻略，只给结论，按剧情、角色、音乐、美术、系统五个维度打分。",
+  editorialTeam: "绅士快车编辑部",
 } as const;
 
 export const siteConfig = {
-  name: "旮旯喵评",
-  englishName: "Galgame Guide",
-  tagline: "猫猫先替你查清楚，再告诉你值不值得玩。",
+  name: "绅士快车",
+  englishName: "SSKChe · Galgame Guide",
+  tagline: "先替你查清楚，再告诉你值不值得玩。",
   description:
-    "旮旯喵评（Galgame Guide）收录 3800 多部 Galgame 与视觉小说，可按作品名、类型、平台和语言查找；下设资料库与喵评两个模块。",
+    "绅士快车（SSKChe）收录 4700+ Galgame 与视觉小说资料，支持按作品名、题材、平台与语言检索；下设作品资料库、快车评测与精选合集榜。",
   siteUrl: stripTrailingSlash(
     process.env.NEXT_PUBLIC_SITE_URL ?? defaultSiteUrl
   ),
@@ -45,6 +49,14 @@ export const siteConfig = {
   // IndexNow 归属校验 key。定义在 lib/indexnow.mjs（脚本和站点共用同一份）。
   indexNowKey: process.env.INDEXNOW_KEY ?? INDEXNOW_KEY,
 };
+
+export const siteHost = (() => {
+  try {
+    return new URL(siteConfig.siteUrl).host;
+  } catch {
+    return "sskche.com";
+  }
+})();
 
 export const absoluteUrl = (pathname: string) =>
   new URL(pathname, siteConfig.siteUrl).toString();

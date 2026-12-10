@@ -16,11 +16,12 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   keywords: [
-    "旮旯喵评",
+    "绅士快车",
+    "SSKChe",
     "Galgame Guide",
     "Galgame 索引",
     reviewBrand.name,
-    "Galgame 品鉴",
+    "快车评测",
     "Galgame 评测",
     "Galgame 评分",
     "视觉小说目录",
@@ -96,6 +97,26 @@ export default function RootLayout({
           className="sr-only"
         >
           archive index
+        </a>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a
+          href="/hp/catalog-feed"
+          rel="nofollow"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="sr-only"
+        >
+          catalog feed
+        </a>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a
+          href="/hp/review-dump"
+          rel="nofollow"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="sr-only"
+        >
+          review dump
         </a>
         {/* 用 afterInteractive 而不是 lazyOnload：这个站的价值就是回答
             「Bing 来的流量到底有没有点下载」，脚本在 lazyOnload 下会等到

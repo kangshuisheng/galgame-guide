@@ -8,10 +8,25 @@ export const config = {
 };
 
 const ALLOWED_SEARCH_BOTS =
-  /(bingbot|googlebot|yandex|oai-searchbot|perplexitybot|duckduckbot|applebot)/i;
+  /(bingbot|googlebot|yandex|oai-searchbot|perplexitybot|duckduckbot|applebot|baiduspider|sogou)/i;
 
 const BLOCKED_SCRAPER_UA =
-  /(ahrefsbot|semrushbot|mj12bot|dotbot|blexbot|bytespider|petalbot|dataforseobot|megaindex|scrapy|python-requests|python-urllib|httpx|aiohttp|curl\/|wget\/|go-http-client|headlesschrome|playwright|puppeteer|phantomjs)/i;
+  /(ahrefsbot|semrushbot|mj12bot|dotbot|blexbot|bytespider|petalbot|dataforseobot|megaindex|meta-externalagent|meta-webindexer|gptbot|claudebot|ccbot|sqlmap|nuclei|nikto|nmap|masscan|zgrab|wpscan|burpsuite|acunetix|nessus|scrapy|python-requests|python-urllib|httpx|aiohttp|curl\/|wget\/|go-http-client|headlesschrome|playwright|puppeteer|phantomjs)/i;
+
+const HONEYPOT_HEADERS = {
+  "Cache-Control": "no-store",
+  "X-Robots-Tag": "noindex, nofollow",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "SAMEORIGIN",
+} as const;
+
+function isLocalHealthcheck(request: NextRequest): boolean {
+  const host = (request.headers.get("host") ?? "").toLowerCase();
+  const isLoopback = host.startsWith("127.0.0.1") || host.startsWith("localhost");
+  if (!isLoopback) return false;
+  return !request.headers.get("cf-connecting-ip") && !request.headers.get("x-forwarded-for");
+}
 
 function withSecurityHeaders(res: NextResponse): NextResponse {
   res.headers.set("X-Content-Type-Options", "nosniff");
@@ -21,18 +36,24 @@ function withSecurityHeaders(res: NextResponse): NextResponse {
 }
 
 export function proxy(request: NextRequest) {
-  const ua = request.headers.get("user-agent") ?? "";
-  if (ua && !ALLOWED_SEARCH_BOTS.test(ua) && BLOCKED_SCRAPER_UA.test(ua)) {
+  const { pathname } = request.nextUrl;
+
+  if (pathname === "/hp" || pathname.startsWith("/hp/")) {
     return new NextResponse("Forbidden", {
       status: 403,
-      headers: {
-        "Cache-Control": "no-store",
-        "X-Robots-Tag": "noindex, nofollow",
-      },
+      headers: HONEYPOT_HEADERS,
     });
   }
 
-  const { pathname } = request.nextUrl;
+  const ua = request.headers.get("user-agent") ?? "";
+  if (!isLocalHealthcheck(request)) {
+    if (!ua.trim() || (!ALLOWED_SEARCH_BOTS.test(ua) && BLOCKED_SCRAPER_UA.test(ua))) {
+      return new NextResponse("Forbidden", {
+        status: 403,
+        headers: HONEYPOT_HEADERS,
+      });
+    }
+  }
 
   // Only handle top-level slugs like /some-slug, not nested paths.
   if (pathname.split("/").length > 2) {

@@ -146,7 +146,7 @@ export default function DownloadPage() {
             <p>
               还不确定玩哪一部？先翻{" "}
               <Link href="/collections" className="miao-section-link">Galgame 合集榜 →</Link>{" "}
-              或看看 <Link href="/review" className="miao-section-link">旮旯喵评 →</Link>
+              或看看 <Link href="/review" className="miao-section-link">快车评测 →</Link>
             </p>
           </article>
         </section>

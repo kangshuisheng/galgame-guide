@@ -40,11 +40,22 @@ export const getFriendLinks = cache(
 
       const parsed: FriendLink[] = data.links
         .filter(
-          (item): item is { name: string; url: string; description?: string } =>
-            typeof item?.name === "string" &&
-            item.name.length > 0 &&
-            typeof item?.url === "string" &&
-            item.url.startsWith("https://"),
+          (item): item is { name: string; url: string; description?: string } => {
+            if (
+              typeof item?.name !== "string" ||
+              item.name.length === 0 ||
+              typeof item?.url !== "string" ||
+              !item.url.startsWith("https://")
+            ) {
+              return false;
+            }
+            try {
+              const host = new URL(item.url).hostname.toLowerCase();
+              return host !== "krzvv.com" && !host.endsWith(".krzvv.com");
+            } catch {
+              return false;
+            }
+          },
         )
         .map((item) => ({
           name: item.name,

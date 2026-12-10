@@ -9,7 +9,7 @@ import { CatMark } from "@/components/review/cat-mascot";
 const navLinks = [
   { href: "/", label: "首页", section: "home" },
   { href: "/archive", label: "资料库", section: "archive" },
-  { href: "/review", label: "喵评", section: "review" },
+  { href: "/review", label: "评测", section: "review" },
   { href: "/collections", label: "合集", section: "collections" },
   { href: "/sites", label: "导航", section: "sites" },
   { href: "/guide", label: "指南", section: "guide" },
@@ -38,8 +38,8 @@ export function Navbar() {
         <Link href="/" className="miao-brand" >
           <CatMark className="miao-brand-mark" />
           <span className="miao-brand-text">
-            <strong>旮旯喵评</strong>
-            <small>GALGAME GUIDE</small>
+            <strong>绅士快车</strong>
+            <small>SSKCHE · GALGAME</small>
           </span>
         </Link>
 

@@ -2,16 +2,18 @@ import { headers } from "next/headers";
 
 import { runIntroCron } from "@/lib/intro/cron.mjs";
 
-export const maxDuration = 300;
+export const maxDuration = 600;
 export const dynamic = "force-dynamic";
 
 /**
- * Cloudflare 通道。与主站共用 10,000 neurons/天，日产量默认 100。
- * 00:05 UTC = 北京时间 08:05，紧挨免费额度重置。
+ * 作品中性简介生成入口。
+ * 支持 `?provider=cloudflare|zenmux|groq|openrouter|deepseek|auto-free|auto`。
  */
 export async function GET(request: Request) {
+  const provider =
+    new URL(request.url).searchParams.get("provider") || "cloudflare";
   return runIntroCron({
-    provider: "cloudflare",
+    provider,
     request,
     requestHeaders: await headers(),
   });

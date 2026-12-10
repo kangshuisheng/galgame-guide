@@ -26,12 +26,14 @@ function formatDate(value: string | null) {
 }
 
 function buildReviewDescription(review: ReviewRecord) {
-  const text = `${review.title} 喵评：${review.verdict}`;
+  const text = `${review.title} 评测：${review.verdict}`;
   return [...text].length > 100 ? `${[...text].slice(0, 99).join("")}…` : text;
 }
 
 function displayAuthor(author: string) {
-  return author === "Galgame 品鉴编辑部" || author === "旮旯喵评编辑部"
+  return author === "Galgame 品鉴编辑部" ||
+    author === "旮旯喵评编辑部" ||
+    author === "绅士快车编辑部"
     ? reviewBrand.editorialTeam
     : author;
 }
@@ -45,7 +47,7 @@ export async function generateMetadata({
   const review = await getReviewBySlug(slug);
   if (!review) notFound();
 
-  const title = `${review.title} 喵评｜${review.reviewTitle}`;
+  const title = `${review.title} 评测｜${review.reviewTitle}`;
   const description = buildReviewDescription(review);
   const canonical = `${siteConfig.siteUrl}/review/${review.slug}`;
 
@@ -54,11 +56,12 @@ export async function generateMetadata({
     description,
     keywords: [
       review.title,
-      `${review.title} 喵评`,
       `${review.title} 评测`,
       `${review.title} 评分`,
+      `${review.title} 推荐`,
       ...review.genres,
       reviewBrand.name,
+      siteConfig.name,
       "Galgame 评测",
     ],
     alternates: { canonical },
@@ -159,7 +162,7 @@ export default async function ReviewDetailPage({
         "@id": breadcrumbId,
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "首页", item: siteConfig.siteUrl },
-          { "@type": "ListItem", position: 2, name: "喵评", item: `${siteConfig.siteUrl}/review` },
+          { "@type": "ListItem", position: 2, name: "评测", item: `${siteConfig.siteUrl}/review` },
           { "@type": "ListItem", position: 3, name: review.title },
         ],
       },
@@ -186,7 +189,7 @@ export default async function ReviewDetailPage({
         <nav className="review-breadcrumb" aria-label="面包屑">
           <Link href="/">首页</Link>
           <span aria-hidden="true">/</span>
-          <Link href="/review">喵评</Link>
+          <Link href="/review">评测</Link>
           <span aria-hidden="true">/</span>
           <span>{review.title}</span>
         </nav>
@@ -195,7 +198,7 @@ export default async function ReviewDetailPage({
           <article className="review-paper review-article">
             <header className="review-detail-head">
               <div className="review-detail-kicker-row">
-                <span className="review-kicker">喵评</span>
+                <span className="review-kicker">快车评测</span>
                 <span className="review-tier-chip">{tier.label}</span>
                 <span className="review-inline-score"><strong>{review.overall.toFixed(1)}</strong> / 10</span>
                 <span className="review-byline">{author} · 更新于 {formatDate(review.updatedAt)}</span>
@@ -221,7 +224,7 @@ export default async function ReviewDetailPage({
             </blockquote>
 
             <section className="review-section">
-              <SectionHeading>猫猫评分卡</SectionHeading>
+              <SectionHeading>五维评分卡</SectionHeading>
               <div className="review-score-bars-wrap">
                 <ScoreBars scores={review.scores} />
               </div>
@@ -234,7 +237,7 @@ export default async function ReviewDetailPage({
 
             <div className="review-note-grid">
               <section className="review-note review-note--good">
-                <SectionHeading>猫猫喜欢</SectionHeading>
+                <SectionHeading>亮点推荐</SectionHeading>
                 <ul>
                   {review.highlights.map((item) => (
                     <li key={item}>{item}</li>
@@ -243,7 +246,7 @@ export default async function ReviewDetailPage({
               </section>
 
               <section className="review-note review-note--bad">
-                <SectionHeading>猫猫嫌弃</SectionHeading>
+                <SectionHeading>不足提示</SectionHeading>
                 <ul>
                   {review.issues.map((item) => (
                     <li key={item}>{item}</li>
@@ -258,7 +261,7 @@ export default async function ReviewDetailPage({
             </section>
 
             <section className="review-section">
-              <SectionHeading>详细喵评</SectionHeading>
+              <SectionHeading>详细评测</SectionHeading>
               <div className="review-body-text review-body-copy">
                 {review.body.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
@@ -301,7 +304,7 @@ export default async function ReviewDetailPage({
             <div className="review-cta">
               <div>
                 <p className="review-cta-title">想看这部作品的站内资料？</p>
-                <p className="review-cta-copy">这里只写喵评，不提供下载文件。作品资料与标签在作品库里。</p>
+                <p className="review-cta-copy">这里只写评测，不提供下载文件。作品资料与标签在作品库里。</p>
               </div>
               <Link href={gameHref} className="review-cta-button">
                 查看作品资料 <span aria-hidden="true">→</span>
@@ -310,14 +313,14 @@ export default async function ReviewDetailPage({
 
             <p className="review-footnote">
               评分参考：VNDB 公开评分与投票数（{review.vndbRating?.toFixed(1) ?? "未提供"} /{" "}
-              {review.vndbVotes?.toLocaleString("zh-CN") ?? "未提供"} 人），本站喵评评分独立。
-              资料核对与喵评内容更新于 {formatDate(review.updatedAt)}。
+              {review.vndbVotes?.toLocaleString("zh-CN") ?? "未提供"} 人），本站快车评测评分独立。
+              资料核对与评测内容更新于 {formatDate(review.updatedAt)}。
             </p>
           </article>
 
           <aside className="review-side" aria-label="评分与作品信息">
             <section className="review-paper review-score-card">
-              <span className="review-kicker">猫猫评分</span>
+              <span className="review-kicker">综合评分</span>
               <div className="review-score-stamp review-score-stamp--large">
                 <strong>{review.overall.toFixed(1)}</strong>
                 <small>{tier.label}</small>
@@ -350,13 +353,13 @@ export default async function ReviewDetailPage({
 
             <section className="review-side-note">
               <CatMascot className="review-side-mascot" />
-              <p>评分是猫猫的主观结论，先看它适不适合你。</p>
+              <p>评分是编辑部的主观结论，先看它适不适合你。</p>
             </section>
           </aside>
         </div>
 
         <div className="review-back">
-          <Link href="/review">← 回到喵评本</Link>
+          <Link href="/review">← 回到评测列表</Link>
         </div>
       </div>
     </main>

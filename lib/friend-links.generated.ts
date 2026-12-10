@@ -27,13 +27,7 @@ export const FRIEND_LINKS: FriendLink[] = [
   {
     "name": "KRZNAV 网站导航",
     "url": "https://krznav.com",
-    "description": "网站导航，分 ACG 二次元、AI 工具、Web3 三个模块。",
-    "adult": false
-  },
-  {
-    "name": "KRZVV 影视",
-    "url": "https://www.krzvv.com",
-    "description": "KRZTV 纯 SFW 落地页（www.krzvv.com），内容日更，只导流 tv.krzvv.com 与 galgame/gal/collection/nav 等 SFW 站。",
+    "description": "ACG 二次元与 AI 工具网站导航。",
     "adult": false
   }
 ];

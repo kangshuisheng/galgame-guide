@@ -8,6 +8,12 @@ import { getAllReviews } from "@/lib/review/reviews";
 // database connection failed (otherwise it would ship with zero game URLs).
 export const revalidate = 86400;
 
+function safeDate(value: string | null | undefined, fallback: Date): Date {
+  if (!value) return fallback;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? fallback : parsed;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
@@ -27,24 +33,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // 2026-10-31 恢复全量作品页：站点定位从「攻略站」改为「作品资料库」后，
   // 作品页就是它唯一的内容资产，不进 sitemap 等于没有承接入口。
-  // 单文件上限 50,000 条，当前 3,876 条远未触顶，不需要分片。
+  // 单文件上限 50,000 条，当前 4,784 条远未触顶，不需要分片。
   //
-  // lastModified 优先用 AI 介绍的生成时间：每天增量生成 20 条，
+  // lastModified 优先用 AI 介绍的生成时间：每天增量生成，
   // 这样 sitemap 每天都有一小批页面刷新，是给爬虫的「站点在更新」信号。
   const games = await getAllGames();
   const sortedGames = [...games].sort((a, b) => {
     const aHasAi = a.aiGeneratedAt ? 1 : 0;
     const bHasAi = b.aiGeneratedAt ? 1 : 0;
     if (aHasAi !== bHasAi) return bHasAi - aHasAi;
-    const aTime = new Date(a.aiGeneratedAt ?? a.updatedAt ?? 0).getTime();
-    const bTime = new Date(b.aiGeneratedAt ?? b.updatedAt ?? 0).getTime();
+    const aTime = safeDate(a.aiGeneratedAt ?? a.updatedAt, new Date(0)).getTime();
+    const bTime = safeDate(b.aiGeneratedAt ?? b.updatedAt, new Date(0)).getTime();
     return bTime - aTime;
   });
   const gameEntries: MetadataRoute.Sitemap = sortedGames.map((game) => {
     const stamp = game.aiGeneratedAt ?? game.updatedAt;
     return {
       url: absoluteUrl(`/${game.slug}`),
-      lastModified: stamp ? new Date(stamp) : now,
+      lastModified: safeDate(stamp, now),
       changeFrequency: "monthly" as const,
       priority: game.aiGeneratedAt ? 0.65 : 0.55,
     };
@@ -53,7 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const reviews = await getAllReviews();
   const reviewEntries: MetadataRoute.Sitemap = reviews.map((review) => ({
     url: absoluteUrl(`/review/${review.slug}`),
-    lastModified: review.updatedAt ? new Date(review.updatedAt) : now,
+    lastModified: safeDate(review.updatedAt, now),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));

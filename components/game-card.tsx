@@ -20,6 +20,7 @@ export function GameCard({
   game: GameRecord;
   review?: Pick<ReviewRecord, "slug" | "overall"> | null;
 }) {
+  const previewText = game.aiIntro ?? game.summary;
   return (
     <Link href={`/${game.slug}`} className="miao-game-card">
       <span className="miao-game-card-tape" aria-hidden="true" />
@@ -30,8 +31,8 @@ export function GameCard({
 
       <h2 className="miao-game-card-title">{game.title}</h2>
 
-      {game.summary ? (
-        <p className="miao-game-card-summary">{game.summary}</p>
+      {previewText ? (
+        <p className="miao-game-card-summary">{previewText}</p>
       ) : null}
 
       {game.tags.length > 0 && (
@@ -45,7 +46,7 @@ export function GameCard({
       <div className="miao-game-card-foot">
         <span className="miao-game-card-link">查看资料 →</span>
         {review ? (
-          <span className="miao-game-badge">喵评 {review.overall.toFixed(1)}</span>
+          <span className="miao-game-badge">评测 {review.overall.toFixed(1)}</span>
         ) : null}
       </div>
     </Link>

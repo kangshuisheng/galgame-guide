@@ -200,25 +200,25 @@ export default async function GamePage({
             </section>
           </article>
 
-          <aside className="miao-detail-side" aria-label="喵评与作品信息">
+          <aside className="miao-detail-side" aria-label="评测与作品信息">
             {review ? (
               <Link href={`/review/${review.slug}`} className="miao-paper miao-review-teaser">
-                <span className="miao-review-teaser-kicker">旮旯喵评 · 猫猫评过</span>
+                <span className="miao-review-teaser-kicker">快车评测 · 深度短评</span>
                 <h2 className="miao-review-teaser-title">{review.reviewTitle}</h2>
                 <p className="miao-review-teaser-verdict">{review.verdict}</p>
                 <div className="miao-review-teaser-row">
                   <span className="miao-review-stamp">
                     <strong>{review.overall.toFixed(1)}</strong>
-                    <small>喵评</small>
+                    <small>评分</small>
                   </span>
-                  <span className="miao-review-teaser-link">打开完整喵评 →</span>
+                  <span className="miao-review-teaser-link">查看完整评测 →</span>
                 </div>
               </Link>
             ) : (
               <div className="miao-paper miao-review-invite">
-                <h2>这部还没写喵评</h2>
-                <p>猫猫还在排队玩。先去喵评本看看已经评过的作品吧。</p>
-                <Link href="/review">去喵评本翻翻 →</Link>
+                <h2>这部还没写评测</h2>
+                <p>编辑部还在排队整理中。先去评测栏目看看已经评过的作品吧。</p>
+                <Link href="/review">去快车评测看看 →</Link>
               </div>
             )}
 
