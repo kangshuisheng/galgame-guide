@@ -63,7 +63,7 @@ for (const review of reviews) {
   if (match) errors.push(`${id}: contains blocked word "${match[0]}"`);
 }
 
-if (reviews.length !== 10) errors.push(`expected 10 pilot reviews, got ${reviews.length}`);
+if (reviews.length < 10) errors.push(`expected at least 10 reviews, got ${reviews.length}`);
 
 if (errors.length > 0) {
   console.error("[review] Validation failed:");

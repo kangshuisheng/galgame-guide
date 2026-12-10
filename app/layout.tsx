@@ -86,6 +86,17 @@ export default function RootLayout({
         <Navbar />
         {children}
         <SiteFooter />
+        {/* 蜜罐陷阱：必须用原生 <a> 且不走 Next <Link> 预取 */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a
+          href="/hp/archive-index"
+          rel="nofollow"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="sr-only"
+        >
+          archive index
+        </a>
         {/* 用 afterInteractive 而不是 lazyOnload：这个站的价值就是回答
             「Bing 来的流量到底有没有点下载」，脚本在 lazyOnload 下会等到
             所有资源加载完才跑，用户看完就走的话根本不上报 —— 2026-10-31

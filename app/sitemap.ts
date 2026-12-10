@@ -32,13 +32,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // lastModified 优先用 AI 介绍的生成时间：每天增量生成 20 条，
   // 这样 sitemap 每天都有一小批页面刷新，是给爬虫的「站点在更新」信号。
   const games = await getAllGames();
-  const gameEntries: MetadataRoute.Sitemap = games.map((game) => {
+  const sortedGames = [...games].sort((a, b) => {
+    const aHasAi = a.aiGeneratedAt ? 1 : 0;
+    const bHasAi = b.aiGeneratedAt ? 1 : 0;
+    if (aHasAi !== bHasAi) return bHasAi - aHasAi;
+    const aTime = new Date(a.aiGeneratedAt ?? a.updatedAt ?? 0).getTime();
+    const bTime = new Date(b.aiGeneratedAt ?? b.updatedAt ?? 0).getTime();
+    return bTime - aTime;
+  });
+  const gameEntries: MetadataRoute.Sitemap = sortedGames.map((game) => {
     const stamp = game.aiGeneratedAt ?? game.updatedAt;
     return {
       url: absoluteUrl(`/${game.slug}`),
       lastModified: stamp ? new Date(stamp) : now,
       changeFrequency: "monthly" as const,
-      priority: 0.6,
+      priority: game.aiGeneratedAt ? 0.65 : 0.55,
     };
   });
 

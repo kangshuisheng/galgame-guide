@@ -82,7 +82,7 @@ export const DIRECTORY_SITES: DirectorySite[] = [
     domain: "krznav.com",
     group: "own",
     own: true,
-    desc: "KRZ 生态的网站索引，按二次元、AI 与 Web3 分类整理站点，适合继续找工具站和资料站。",
+    desc: "KRZ 生态的网站索引，按二次元与 AI 工具分类整理站点，适合继续找工具站和资料站。",
     tags: ["导航", "网站索引", "生态"],
   },
   {
