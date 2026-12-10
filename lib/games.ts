@@ -171,8 +171,10 @@ interface GamesCacheEntry {
   searchIndex: Map<string, string>;
 }
 
-let allGamesCache: GamesCacheEntry | null = null;
-let allGamesInFlight: Promise<GamesCacheEntry> | null = null;
+const gamesGlobal = globalThis as typeof globalThis & {
+  __sskcheGamesCache?: GamesCacheEntry | null;
+  __sskcheGamesInFlight?: Promise<GamesCacheEntry> | null;
+};
 
 function buildCacheEntry(games: GameRecord[]): GamesCacheEntry {
   const bySlug = new Map<string, GameRecord>();
@@ -199,17 +201,18 @@ function buildCacheEntry(games: GameRecord[]): GamesCacheEntry {
 }
 
 export function invalidateGamesCache() {
-  allGamesCache = null;
+  gamesGlobal.__sskcheGamesCache = null;
 }
 
 const getGamesCacheEntry = cache(async (): Promise<GamesCacheEntry> => {
-  if (allGamesCache && Date.now() - allGamesCache.at < ALL_GAMES_TTL_MS) {
-    return allGamesCache;
+  const cached = gamesGlobal.__sskcheGamesCache;
+  if (cached && Date.now() - cached.at < ALL_GAMES_TTL_MS) {
+    return cached;
   }
   // 并发请求共用同一次扫描，避免冷启动时几十个请求同时打库
-  if (allGamesInFlight) return allGamesInFlight;
+  if (gamesGlobal.__sskcheGamesInFlight) return gamesGlobal.__sskcheGamesInFlight;
 
-  allGamesInFlight = safeQuery(
+  gamesGlobal.__sskcheGamesInFlight = safeQuery(
     async () => {
       const result = await db.execute(
         "SELECT source_id, slug, title, summary, tags, views, created_at, updated_at, source_hash, ai_intro, ai_points, ai_generated_at FROM games ORDER BY published_at DESC",
@@ -221,18 +224,18 @@ const getGamesCacheEntry = cache(async (): Promise<GamesCacheEntry> => {
     [],
     "getAllGames"
   ).then((value) => {
-    allGamesInFlight = null;
+    gamesGlobal.__sskcheGamesInFlight = null;
     // 空结果基本只有一种原因：数据库冷启动或网络抖动。
     // 缓存它会让整站空 5 分钟，所以宁可返回上一份旧数据。
     if (value.length === 0) {
-      return allGamesCache ?? buildCacheEntry([]);
+      return gamesGlobal.__sskcheGamesCache ?? buildCacheEntry([]);
     }
     const entry = buildCacheEntry(value);
-    allGamesCache = entry;
+    gamesGlobal.__sskcheGamesCache = entry;
     return entry;
   });
 
-  return allGamesInFlight;
+  return gamesGlobal.__sskcheGamesInFlight;
 });
 
 export const getAllGames = cache(async (): Promise<GameRecord[]> => {

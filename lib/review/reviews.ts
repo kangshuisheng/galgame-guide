@@ -126,11 +126,13 @@ const REVIEW_QUERY = `
   ORDER BY r.published_at DESC, r.overall DESC
 `;
 
-let allReviewsCache: { at: number; value: ReviewRecord[] } | null = null;
-let allReviewsInFlight: Promise<ReviewRecord[]> | null = null;
+const reviewsGlobal = globalThis as typeof globalThis & {
+  __sskcheReviewsCache?: { at: number; value: ReviewRecord[] } | null;
+  __sskcheReviewsInFlight?: Promise<ReviewRecord[]> | null;
+};
 
 export function invalidateReviewsCache() {
-  allReviewsCache = null;
+  reviewsGlobal.__sskcheReviewsCache = null;
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -151,12 +153,13 @@ async function queryWithRetry<T>(fn: () => Promise<T>, fallback: T, label: strin
 }
 
 export const getAllReviews = cache(async (): Promise<ReviewRecord[]> => {
-  if (allReviewsCache && Date.now() - allReviewsCache.at < REVIEW_CACHE_TTL_MS) {
-    return allReviewsCache.value;
+  const cached = reviewsGlobal.__sskcheReviewsCache;
+  if (cached && Date.now() - cached.at < REVIEW_CACHE_TTL_MS) {
+    return cached.value;
   }
-  if (allReviewsInFlight) return allReviewsInFlight;
+  if (reviewsGlobal.__sskcheReviewsInFlight) return reviewsGlobal.__sskcheReviewsInFlight;
 
-  allReviewsInFlight = queryWithRetry(
+  reviewsGlobal.__sskcheReviewsInFlight = queryWithRetry(
     async () => {
       const result = await db.execute(REVIEW_QUERY);
       return result.rows
@@ -167,19 +170,41 @@ export const getAllReviews = cache(async (): Promise<ReviewRecord[]> => {
     "getAllReviews",
   )
     .then((reviews) => {
-      if (reviews.length > 0) allReviewsCache = { at: Date.now(), value: reviews };
+      if (reviews.length > 0) {
+        reviewsGlobal.__sskcheReviewsCache = { at: Date.now(), value: reviews };
+      }
       return reviews;
     })
     .finally(() => {
-      allReviewsInFlight = null;
+      reviewsGlobal.__sskcheReviewsInFlight = null;
     });
 
-  return allReviewsInFlight;
+  return reviewsGlobal.__sskcheReviewsInFlight;
 });
 
 export const getReviewBySlug = cache(async (slug: string): Promise<ReviewRecord | null> => {
   const reviews = await getAllReviews();
-  return reviews.find((review) => review.slug === slug) ?? null;
+  const hit = reviews.find((review) => review.slug === slug);
+  if (hit) return hit;
+
+  // 若是刚由定时任务写入的新评测，绕过缓存按主键直查一次，避免新页被提前缓存成 404
+  const direct = await queryWithRetry(
+    async () => {
+      const result = await db.execute({
+        sql: REVIEW_QUERY.replace(
+          "WHERE r.status = 'published'",
+          "WHERE r.status = 'published' AND r.game_slug = ?",
+        ),
+        args: [slug],
+      });
+      const row = result.rows[0] as RawRow | undefined;
+      return row ? mapRow(row) : null;
+    },
+    null,
+    `getReviewBySlug(${slug})`,
+  );
+  if (direct) invalidateReviewsCache();
+  return direct;
 });
 
 /**
