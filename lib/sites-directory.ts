@@ -44,7 +44,7 @@ export const SITE_GROUPS: SiteGroupMeta[] = [
 export const DIRECTORY_SITES: DirectorySite[] = [
   {
     slug: "archive",
-    name: "SSKChe · 作品资料库",
+    name: "绅士快车 · 作品资料库",
     url: "/archive",
     domain: "sskche.com/archive",
     group: "own",

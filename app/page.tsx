@@ -56,7 +56,7 @@ export default async function HomePage() {
 
   const homeFaqs: Array<[string, string]> = [
     [
-      "SSKChe 快车资料库提供什么内容？",
+      "绅士快车提供什么内容？",
       "本站收录经过全年龄安全整理的 Galgame 与视觉小说作品档案、题材标签、五维口碑评测及精选合集榜单，不托管任何游戏本体文件。",
     ],
     [
@@ -76,7 +76,7 @@ export default async function HomePage() {
         "@type": "WebSite",
         "@id": `${siteConfig.siteUrl}/#website`,
         name: siteConfig.name,
-        alternateName: ["SSKChe", "快车资料库", "Galgame Guide"],
+        alternateName: ["绅士快车", "SSKChe", "Galgame Guide"],
         url: siteConfig.siteUrl,
         description: buildHomeDescription(),
         inLanguage: "zh-CN",
@@ -97,8 +97,8 @@ export default async function HomePage() {
         url: siteConfig.siteUrl,
         isPartOf: { "@id": `${siteConfig.siteUrl}/#website` },
         about: [
+          "绅士快车",
           "SSKChe",
-          "快车资料库",
           "Galgame Guide",
           "Galgame 游戏库",
           "视觉小说目录",
@@ -140,7 +140,7 @@ export default async function HomePage() {
               <span className="miao-kicker-dot" aria-hidden="true" />
               SSKCHE · GALGAME 资料库
             </span>
-            <h1 className="miao-home-masthead">SSKChe 快车资料库</h1>
+            <h1 className="miao-home-masthead">绅士快车</h1>
             <p className="miao-home-tagline">
               先替你查清楚，
               <span>再告诉你值不值得玩。</span>

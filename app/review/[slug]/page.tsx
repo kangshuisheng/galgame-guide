@@ -34,7 +34,7 @@ function buildReviewTitle(review: ReviewRecord) {
   const full = `${review.title} 评测｜${review.reviewTitle}`;
   const chars = [...full];
   if (chars.length <= 65) return full;
-  const base = `${review.title} 评测 | SSKChe`;
+  const base = `${review.title} 评测 | 绅士快车`;
   if ([...base].length <= 65) return base;
   return `${[...review.title].slice(0, 56).join("")} 评测`;
 }

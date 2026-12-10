@@ -87,7 +87,7 @@ function mapRow(row: RawRow): ReviewRecord {
     similar: parseSimilar(row.similar),
     faq: parseFaq(row.faq),
     body: parseStringArray(row.body),
-    author: String(row.author ?? "快车资料库编辑部"),
+    author: String(row.author ?? "绅士快车编辑部"),
     publishedAt: String(row.published_at ?? ""),
     updatedAt: String(row.updated_at ?? ""),
   };

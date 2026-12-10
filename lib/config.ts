@@ -13,9 +13,9 @@ const defaultSiteUrl = vercelHost
 const stripTrailingSlash = (value: string) => value.replace(/\/+$/, "");
 
 /**
- * SSKChe 快车资料库的站点品牌。
+ * 绅士快车的站点品牌。
  *
- * 一个项目只保留一套对外品牌：SSKChe 快车资料库（Galgame Guide）。
+ * 一个项目只保留一套对外品牌：绅士快车（SSKChe · Galgame Guide）。
  * 「资料库」和「快车评测」是同一品牌下的两个模块，共用纸页视觉与导航。
  */
 export const reviewBrand = {
@@ -23,16 +23,16 @@ export const reviewBrand = {
   english: "SSKCHE REVIEW",
   tagline: "先替你查清口碑与亮点，再告诉你值不值得玩。",
   description:
-    "SSKChe 快车资料库的 Galgame 与视觉小说推荐评测栏目：不写攻略，只给结论，按剧情、角色、音乐、美术、系统五个维度打分。",
-  editorialTeam: "快车资料库编辑部",
+    "绅士快车的 Galgame 与视觉小说推荐评测栏目：不写攻略，只给结论，按剧情、角色、音乐、美术、系统五个维度打分。",
+  editorialTeam: "绅士快车编辑部",
 } as const;
 
 export const siteConfig = {
-  name: "SSKChe 快车资料库",
-  englishName: "SSKChe · Visual Novel & Galgame Guide",
+  name: "绅士快车",
+  englishName: "SSKChe · Galgame Guide",
   tagline: "先替你查清楚，再告诉你值不值得玩。",
   description:
-    "SSKChe 快车资料库收录全年龄安全整理的 Galgame 与视觉小说资料，支持按作品名、题材、平台与语言检索；下设作品资料库、快车评测与精选合集榜。",
+    "绅士快车收录全年龄安全整理的 Galgame 与视觉小说资料，支持按作品名、题材、平台与语言检索；下设作品资料库、快车评测与精选合集榜。",
   siteUrl: stripTrailingSlash(
     process.env.NEXT_PUBLIC_SITE_URL ?? defaultSiteUrl
   ),

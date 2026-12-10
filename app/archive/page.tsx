@@ -26,14 +26,14 @@ export async function generateMetadata({
   return {
     title: "Galgame 游戏大全｜全部作品",
     description:
-      "浏览 SSKChe 快车资料库收录的全部 Galgame 与视觉小说，可按作品名、题材或平台查找，也能按热度和更新时间排序。",
+      "浏览 绅士快车收录的全部 Galgame 与视觉小说，可按作品名、题材或平台查找，也能按热度和更新时间排序。",
     alternates: {
       canonical: buildCanonicalPath("archive"),
     },
     openGraph: {
       title: "全部作品",
       description:
-        "浏览 SSKChe 快车资料库收录的全部 Galgame 与视觉小说，可按作品名、题材或平台查找，也能按热度和更新时间排序。",
+        "浏览 绅士快车收录的全部 Galgame 与视觉小说，可按作品名、题材或平台查找，也能按热度和更新时间排序。",
       url: buildCanonicalPath("archive"),
       type: "website",
       images: [OG_IMAGE],

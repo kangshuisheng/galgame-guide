@@ -16,8 +16,8 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   keywords: [
+    "绅士快车",
     "SSKChe",
-    "快车资料库",
     "Galgame Guide",
     "Galgame 索引",
     reviewBrand.name,
@@ -62,6 +62,7 @@ export const metadata: Metadata = {
     images: [OG_IMAGE],
   },
   verification: {
+    yandex: "2fede307c14f4829",
     other: {
       "msvalidate.01": "78516164C70B811236A3C3A8822B0A61",
     },
