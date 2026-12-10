@@ -4,11 +4,11 @@ import { OG_IMAGE } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "隐私政策",
-  description: "绅士快车（SSKChe）会收集哪些数据、怎么用、怎么关。",
+  description: "SSKChe 快车资料库会收集哪些数据、怎么用、怎么关。",
   alternates: { canonical: "/privacy" },
   openGraph: {
     title: "隐私政策",
-    description: "绅士快车（SSKChe）会收集哪些数据、怎么用、怎么关。",
+    description: "SSKChe 快车资料库会收集哪些数据、怎么用、怎么关。",
     url: "/privacy",
     type: "website",
     images: [OG_IMAGE],
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
         </header>
 
         <article className="miao-paper miao-legal">
-          <p>绅士快车（SSKChe）尊重并致力于保护您的个人隐私。本协议旨在说明我们如何收集、使用及保护您的数据。</p>
+          <p>SSKChe 快车资料库尊重并致力于保护您的个人隐私。本协议旨在说明我们如何收集、使用及保护您的数据。</p>
 
           <h2>1. 信息收集</h2>
           <p>

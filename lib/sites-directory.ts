@@ -44,13 +44,13 @@ export const SITE_GROUPS: SiteGroupMeta[] = [
 export const DIRECTORY_SITES: DirectorySite[] = [
   {
     slug: "archive",
-    name: "绅士快车 · 作品资料库",
+    name: "SSKChe · 作品资料库",
     url: "/archive",
     domain: "sskche.com/archive",
     group: "own",
     internal: true,
     own: true,
-    desc: "收录 4700+ Galgame 与视觉小说资料，支持按作品名、类型、平台与热度筛选。",
+    desc: "收录 3300+ 全年龄安全整理的 Galgame 与视觉小说资料，支持按作品名、题材、平台与热度筛选。",
     tags: ["作品资料", "站内检索", "本站"],
   },
   {

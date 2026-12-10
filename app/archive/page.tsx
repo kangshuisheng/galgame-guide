@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { GameCard } from "@/components/game-card";
 import { getAllReviews } from "@/lib/review/reviews";
+import { absoluteUrl } from "@/lib/config";
 import { findGames, getTopTags, type CatalogSort } from "@/lib/games";
 import { buildCanonicalPath, OG_IMAGE } from "@/lib/seo";
 
@@ -25,14 +26,14 @@ export async function generateMetadata({
   return {
     title: "Galgame 游戏大全｜全部作品",
     description:
-      "浏览绅士快车 SSKChe 资料库收录的全部 Galgame 与视觉小说，可按作品名、题材或平台查找，也能按热度和更新时间排序。",
+      "浏览 SSKChe 快车资料库收录的全部 Galgame 与视觉小说，可按作品名、题材或平台查找，也能按热度和更新时间排序。",
     alternates: {
       canonical: buildCanonicalPath("archive"),
     },
     openGraph: {
       title: "全部作品",
       description:
-        "浏览绅士快车 SSKChe 资料库收录的全部 Galgame 与视觉小说，可按作品名、题材或平台查找，也能按热度和更新时间排序。",
+        "浏览 SSKChe 快车资料库收录的全部 Galgame 与视觉小说，可按作品名、题材或平台查找，也能按热度和更新时间排序。",
       url: buildCanonicalPath("archive"),
       type: "website",
       images: [OG_IMAGE],
@@ -108,8 +109,21 @@ export default async function ArchivePage({
     return pages;
   })();
 
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "首页", item: absoluteUrl("/") },
+      { "@type": "ListItem", position: 2, name: "全部作品" },
+    ],
+  };
+
   return (
     <main className="miao-page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+      />
       <div className="miao-container">
         <header className="miao-page-head">
           <span className="miao-kicker">

@@ -26,7 +26,7 @@ export const OG_IMAGE = {
   url: "/og.png",
   width: 1200,
   height: 630,
-  alt: "绅士快车（SSKChe）· Galgame 与视觉小说作品库",
+  alt: "SSKChe 快车资料库 · Galgame 与视觉小说作品库",
 };
 
 /** 评测模块的专属分享图；全站默认分享图见 OG_IMAGE。 */
@@ -34,7 +34,7 @@ export const REVIEW_OG_IMAGE = {
   url: "/review-og.png",
   width: 1200,
   height: 630,
-  alt: "绅士快车（SSKChe）· 先替你查清口碑与亮点，再告诉你值不值得玩",
+  alt: "SSKChe 快车评测 · 先替你查清口碑与亮点，再告诉你值不值得玩",
 };
 
 const KANA = /[\u3040-\u309f\u30a0-\u30ff]/;
@@ -130,7 +130,7 @@ export const buildGameDescription = (game: GameRecord) => {
     }
   }
 
-  return `${unique} — 在绅士快车 SSKChe 资料库查看简介、类型标签与作品信息。`;
+  return `${unique} — 在 SSKChe 快车资料库查看简介、类型标签与版本信息。`;
 };
 
 export const buildGameKeywords = (game: GameRecord) => [
@@ -158,22 +158,22 @@ const toIsoDateTime = (value: string) => {
 };
 
 export const buildHomeTitle = () =>
-  "Galgame 与视觉小说资料库｜绅士快车 SSKChe";
+  "Galgame 与视觉小说资料库｜SSKChe 快车资料库";
 
 export const buildHomeDescription = () =>
-  "绅士快车（SSKChe）收录 4700+ Galgame 与视觉小说资料，支持按作品名、题材、平台和语言查找，并提供客观五维评测与精选合集榜。";
+  "SSKChe 快车资料库收录 3300+ 全年龄安全整理的 Galgame 与视觉小说作品资料，支持按作品名、题材、平台和语言查找，并提供五维口碑评测与精选合集榜。";
 
 export const buildHomeKeywords = () => [
   ...sharedKeywords,
-  "绅士快车",
   "SSKChe",
+  "快车资料库",
+  "Galgame 资料库",
   "Galgame Guide",
   "Galgame 游戏网站",
-  "Galgame 游戏库",
   "Galgame 大全",
   "视觉小说推荐",
-  "Galgame 下载",
-  "汉化游戏",
+  "Galgame 评测",
+  "汉化视觉小说",
 ];
 
 /**
@@ -245,7 +245,6 @@ export const buildGameStructuredData = (game: GameRecord) => {
         "@id": `${homeUrl}#organization`,
         name: siteConfig.name,
         url: homeUrl,
-        sameAs: ["https://krznav.com"],
       },
       {
         "@type": "WebSite",

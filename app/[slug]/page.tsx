@@ -7,7 +7,11 @@ import { BookmarkHint } from "@/components/bookmark-hint";
 import { MainSiteCta, MobileStickyCta } from "@/components/main-site-cta";
 import { RelatedGames } from "@/components/related-games";
 import { CatMascot } from "@/components/review/cat-mascot";
-import { getAllGames, getAllSlugs, getGameBySlug } from "@/lib/games";
+import {
+  getAllGames,
+  getGameBySlug,
+  isGameIndexable,
+} from "@/lib/games";
 import { getRelatedGames } from "@/lib/related-games";
 import { getReviewForGame } from "@/lib/review/reviews";
 import {
@@ -34,8 +38,12 @@ export const revalidate = 86400;
 const PRERENDER_LIMIT = 500;
 
 export async function generateStaticParams() {
-  const slugs = await getAllSlugs();
-  return slugs.slice(0, PRERENDER_LIMIT).map((slug) => ({ slug }));
+  const games = await getAllGames();
+  return [...games]
+    .filter(isGameIndexable)
+    .sort((a, b) => Number(Boolean(b.aiIntro)) - Number(Boolean(a.aiIntro)) || b.views - a.views)
+    .slice(0, PRERENDER_LIMIT)
+    .map((game) => ({ slug: game.slug }));
 }
 
 export async function generateMetadata({
@@ -61,10 +69,10 @@ export async function generateMetadata({
     description,
     keywords: buildGameKeywords(game),
     alternates: { canonical },
-    // 2026-10-31 放开收录：这个站点是 Bing 侧唯一的自然搜索入口，
-    // 作品页必须可索引才有承接价值。干净化在 lib/content-clean.ts 里做，
-    // 页面不再输出任何图片，避免被判定为成人内容站。
-    robots: { index: true, follow: true },
+    // 质量门槛 + 100% SFW：仅充实的作品资料页放开索引，其余暂时 noindex, follow。
+    robots: isGameIndexable(game)
+      ? { index: true, follow: true }
+      : { index: false, follow: true },
     openGraph: {
       title,
       description,
@@ -187,15 +195,11 @@ export default async function GamePage({
               <SectionHeading>关于这份资料</SectionHeading>
               <p className="miao-detail-note">
                 作品名称、简介与版本信息整理自开发商、发行方和商店页面的公开资料。
-                发现错漏，欢迎到{" "}
-                <a
-                  href="https://krzacg.net"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  KrzACG 社区
-                </a>{" "}
-                告诉我们。
+                发现资料错漏，欢迎通过本站{" "}
+                <Link href="/contact" className="miao-section-link">
+                  免责与反馈说明
+                </Link>{" "}
+                联系我们核实修订。
               </p>
             </section>
           </article>

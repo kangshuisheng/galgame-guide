@@ -10,16 +10,16 @@ import { REVIEW_OG_IMAGE } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-const pageTitle = "快车评测｜Galgame 推荐与评分｜绅士快车 SSKChe";
+const pageTitle = "快车评测｜Galgame 推荐与评分｜SSKChe 快车资料库";
 const pageDescription =
-  "快车评测是绅士快车（SSKChe）的 Galgame 推荐与评测栏目：不写攻略，只给结论。按剧情、角色、音乐、美术、系统五个维度打分，告诉你一部作品值不值得玩、适合谁玩。";
+  "快车评测是 SSKChe 快车资料库的 Galgame 推荐与评测栏目：不写攻略，只给结论。按剧情、角色、音乐、美术、系统五个维度打分，告诉你一部作品值不值得玩、适合谁玩。";
 
 export const metadata: Metadata = {
   title: { absolute: pageTitle },
   description: pageDescription,
   keywords: [
     "快车评测",
-    "绅士快车",
+    "快车资料库",
     "SSKChe",
     "Galgame 品鉴",
     "Galgame 评测",
@@ -52,20 +52,31 @@ export default async function ReviewIndexPage() {
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    name: pageTitle,
-    description: pageDescription,
-    url: `${siteConfig.siteUrl}/review`,
-    inLanguage: "zh-CN",
-    mainEntity: {
-      "@type": "ItemList",
-      itemListElement: sortedReviews.map((review, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        url: `${siteConfig.siteUrl}/review/${review.slug}`,
-        name: `${review.title} 评测`,
-      })),
-    },
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: pageTitle,
+        description: pageDescription,
+        url: `${siteConfig.siteUrl}/review`,
+        inLanguage: "zh-CN",
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: sortedReviews.map((review, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            url: `${siteConfig.siteUrl}/review/${review.slug}`,
+            name: `${review.title} 评测`,
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "首页", item: siteConfig.siteUrl },
+          { "@type": "ListItem", position: 2, name: "快车评测" },
+        ],
+      },
+    ],
   };
 
   return (
@@ -80,7 +91,7 @@ export default async function ReviewIndexPage() {
           <div className="review-hero-copy">
             <div className="review-kicker">
               <span className="review-kicker-dot" aria-hidden="true" />
-              {reviewBrand.english} · 绅士快车编辑部
+              {reviewBrand.english} · {reviewBrand.editorialTeam}
             </div>
             <h1 className="review-masthead">{reviewBrand.name}</h1>
             <p className="review-tagline">

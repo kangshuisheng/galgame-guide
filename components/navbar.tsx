@@ -38,8 +38,8 @@ export function Navbar() {
         <Link href="/" className="miao-brand" >
           <CatMark className="miao-brand-mark" />
           <span className="miao-brand-text">
-            <strong>绅士快车</strong>
-            <small>SSKCHE · GALGAME</small>
+            <strong>SSKChe 快车资料库</strong>
+            <small>GALGAME & VISUAL NOVEL</small>
           </span>
         </Link>
 

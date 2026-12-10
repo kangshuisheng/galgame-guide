@@ -51,7 +51,7 @@ export async function SiteFooter() {
             </p>
             <form className="miao-footer-go" action="/go" method="get" target="_blank">
               <input type="hidden" name="to" value="site" />
-              <button type="submit" className="miao-footer-link">KrzACG 社区 ↗</button>
+              <button type="submit" className="miao-footer-link">合作资源入口 ↗</button>
             </form>
             {/* 卫星站长期没有外部入链，Bing 的 AnchorCount 是 0、从未被发现。
                 页脚 follow 链接是它们的发现路径：不要加 nofollow，也不要删。 */}

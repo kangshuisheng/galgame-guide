@@ -54,6 +54,21 @@ export default async function HomePage() {
     .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
     .slice(0, 12);
 
+  const homeFaqs: Array<[string, string]> = [
+    [
+      "SSKChe 快车资料库提供什么内容？",
+      "本站收录经过全年龄安全整理的 Galgame 与视觉小说作品档案、题材标签、五维口碑评测及精选合集榜单，不托管任何游戏本体文件。",
+    ],
+    [
+      "如何按汉化版本或运行平台查找作品？",
+      "可以在首页搜索框或作品资料库使用关键词与标签筛选（如官方中文、汉化、PC、安卓），快速定位对应平台与语言版本。",
+    ],
+    [
+      "快车评测的评分是如何得出的？",
+      "每篇评测均从剧情、角色、音乐、美术、系统五个维度独立评估，并结合 VNDB 公开参考数据给出优缺点与适合人群建议。",
+    ],
+  ];
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -61,7 +76,7 @@ export default async function HomePage() {
         "@type": "WebSite",
         "@id": `${siteConfig.siteUrl}/#website`,
         name: siteConfig.name,
-        alternateName: ["SSKChe", "Galgame Guide"],
+        alternateName: ["SSKChe", "快车资料库", "Galgame Guide"],
         url: siteConfig.siteUrl,
         description: buildHomeDescription(),
         inLanguage: "zh-CN",
@@ -82,8 +97,8 @@ export default async function HomePage() {
         url: siteConfig.siteUrl,
         isPartOf: { "@id": `${siteConfig.siteUrl}/#website` },
         about: [
-          "绅士快车",
           "SSKChe",
+          "快车资料库",
           "Galgame Guide",
           "Galgame 游戏库",
           "视觉小说目录",
@@ -99,6 +114,15 @@ export default async function HomePage() {
             name: game.title,
           })),
         },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${siteConfig.siteUrl}/#faq`,
+        mainEntity: homeFaqs.map(([question, answer]) => ({
+          "@type": "Question",
+          name: question,
+          acceptedAnswer: { "@type": "Answer", text: answer },
+        })),
       },
     ],
   };
@@ -116,7 +140,7 @@ export default async function HomePage() {
               <span className="miao-kicker-dot" aria-hidden="true" />
               SSKCHE · GALGAME 资料库
             </span>
-            <h1 className="miao-home-masthead">绅士快车</h1>
+            <h1 className="miao-home-masthead">SSKChe 快车资料库</h1>
             <p className="miao-home-tagline">
               先替你查清楚，
               <span>再告诉你值不值得玩。</span>
@@ -265,6 +289,18 @@ export default async function HomePage() {
                 <h3>{item.title}</h3>
                 <p>{item.body}</p>
               </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="miao-hub-section" aria-labelledby="home-faq">
+          <div className="miao-paper miao-hub-faq">
+            <h2 id="home-faq">常见问题</h2>
+            {homeFaqs.map(([q, a]) => (
+              <details key={q}>
+                <summary>{q}</summary>
+                <p>{a}</p>
+              </details>
             ))}
           </div>
         </section>

@@ -74,6 +74,14 @@ export default function DownloadPage() {
           acceptedAnswer: { "@type": "Answer", text: a },
         })),
       },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${canonical}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "首页", item: absoluteUrl("/") },
+          { "@type": "ListItem", position: 2, name: "下载入口指南" },
+        ],
+      },
     ],
   };
 

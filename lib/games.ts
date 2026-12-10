@@ -1,6 +1,11 @@
 import { cache } from "react";
 import { db } from "./db";
 import { buildSummaryText, cleanTitle, filterTags, isBlockedTag } from "@/lib/content-clean";
+import {
+  isBlockedSfwText,
+  isHardNsfwSlug,
+  isHardNsfwTitle,
+} from "@/lib/sfw-guard.mjs";
 import type { GameRecord } from "@/lib/types/game";
 
 type RawRow = Record<string, unknown>;
@@ -71,7 +76,7 @@ const mapRowToGame = (row: RawRow, allowedTags: Set<string>): GameRecord => {
 function parseAiIntro(raw: unknown): string | null {
   const text = String(raw ?? "").trim();
   if (text.length < 40) return null;
-  if (isBlockedTag(text)) return null;
+  if (isBlockedSfwText(text)) return null;
   return text;
 }
 
@@ -82,11 +87,20 @@ function parseAiPoints(raw: unknown): string[] {
     if (!Array.isArray(parsed)) return [];
     return parsed
       .map((item) => String(item).trim())
-      .filter((item) => item.length > 0 && !isBlockedTag(item))
+      .filter((item) => item.length > 0 && !isBlockedSfwText(item))
       .slice(0, 4);
   } catch {
     return [];
   }
+}
+
+/**
+ * 质量门槛：仅内容充分且 100% SFW 的页面允许被索引及进入 sitemap.xml。
+ * 随着每日 AI 简介自动补跑，未达标条目会在补充完整后自然进入索引。
+ */
+export function isGameIndexable(game: GameRecord): boolean {
+  if (game.aiIntro && game.aiIntro.length >= 60) return true;
+  return game.summary.length >= 80;
 }
 
 const ASCII_REGEX = /^[\x00-\x7F]+$/;
@@ -217,8 +231,11 @@ const getGamesCacheEntry = cache(async (): Promise<GamesCacheEntry> => {
       const result = await db.execute(
         "SELECT source_id, slug, title, summary, tags, views, created_at, updated_at, source_hash, ai_intro, ai_points, ai_generated_at FROM games ORDER BY published_at DESC",
       );
-      const allowedTags = buildAllowedTags(result.rows.map((row) => parseTags(row.tags)));
-      const games = result.rows.map((row) => mapRowToGame(row, allowedTags));
+      const cleanRows = result.rows.filter(
+        (row) => !isHardNsfwSlug(row.slug) && !isHardNsfwTitle(row.title),
+      );
+      const allowedTags = buildAllowedTags(cleanRows.map((row) => parseTags(row.tags)));
+      const games = cleanRows.map((row) => mapRowToGame(row, allowedTags));
       return dedupeBySourceId(games);
     },
     [],

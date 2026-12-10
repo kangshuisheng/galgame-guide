@@ -4,11 +4,11 @@ import { OG_IMAGE } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "服务条款",
-  description: "绅士快车（SSKChe）的服务说明、使用限制、版权声明与免责条款。",
+  description: "SSKChe 快车资料库的服务说明、使用限制、版权声明与免责条款。",
   alternates: { canonical: "/terms" },
   openGraph: {
     title: "服务条款",
-    description: "绅士快车（SSKChe）的服务说明、使用限制、版权声明与免责条款。",
+    description: "SSKChe 快车资料库的服务说明、使用限制、版权声明与免责条款。",
     url: "/terms",
     type: "website",
     images: [OG_IMAGE],
@@ -30,13 +30,13 @@ export default function TermsPage() {
 
         <article className="miao-paper miao-legal">
           <p>
-            欢迎使用绅士快车（SSKChe · Galgame Guide，以下简称&quot;本站&quot;）。访问和使用本网站，
+            欢迎使用 SSKChe 快车资料库（Galgame Guide，以下简称&quot;本站&quot;）。访问和使用本网站，
             即表示您同意遵守以下服务条款。如果您不同意这些条款，请停止使用本站。
           </p>
 
           <h2>1. 服务说明</h2>
           <p>
-            绅士快车（SSKChe）是一个 Galgame 与视觉小说索引站点，提供作品搜索、类型筛选、作品资料浏览和评测内容。
+            SSKChe 快车资料库是一个 Galgame 与视觉小说索引站点，提供作品搜索、类型筛选、作品资料浏览和评测内容。
             本站只整理资料和下载入口，不存游戏文件。
           </p>
 
@@ -50,7 +50,7 @@ export default function TermsPage() {
 
           <h2>3. 知识产权</h2>
           <p>
-            本站原创界面与编辑说明的版权归绅士快车（SSKChe）所有。涉及的游戏作品、角色形象及相关素材版权
+            本站原创界面与编辑说明的版权归 SSKChe 快车资料库所有。涉及的游戏作品、角色形象及相关素材版权
             归其原始开发商或发行方所有。本站不存储或分发受版权保护的游戏本体。
           </p>
 

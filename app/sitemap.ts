@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { absoluteUrl } from "@/lib/config";
-import { getAllGames } from "@/lib/games";
+import { getAllGames, isGameIndexable } from "@/lib/games";
 import { getAllReviews } from "@/lib/review/reviews";
 
 // Regenerate at runtime so the sitemap self-heals even if the build-time
@@ -37,7 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   //
   // lastModified 优先用 AI 介绍的生成时间：每天增量生成，
   // 这样 sitemap 每天都有一小批页面刷新，是给爬虫的「站点在更新」信号。
-  const games = await getAllGames();
+  const games = (await getAllGames()).filter(isGameIndexable);
   const sortedGames = [...games].sort((a, b) => {
     const aHasAi = a.aiGeneratedAt ? 1 : 0;
     const bHasAi = b.aiGeneratedAt ? 1 : 0;

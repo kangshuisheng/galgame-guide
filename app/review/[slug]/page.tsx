@@ -30,10 +30,20 @@ function buildReviewDescription(review: ReviewRecord) {
   return [...text].length > 100 ? `${[...text].slice(0, 99).join("")}…` : text;
 }
 
+function buildReviewTitle(review: ReviewRecord) {
+  const full = `${review.title} 评测｜${review.reviewTitle}`;
+  const chars = [...full];
+  if (chars.length <= 65) return full;
+  const base = `${review.title} 评测 | SSKChe`;
+  if ([...base].length <= 65) return base;
+  return `${[...review.title].slice(0, 56).join("")} 评测`;
+}
+
 function displayAuthor(author: string) {
   return author === "Galgame 品鉴编辑部" ||
     author === "旮旯喵评编辑部" ||
-    author === "绅士快车编辑部"
+    author === "绅士快车编辑部" ||
+    author === "快车资料库编辑部"
     ? reviewBrand.editorialTeam
     : author;
 }
@@ -47,7 +57,7 @@ export async function generateMetadata({
   const review = await getReviewBySlug(slug);
   if (!review) notFound();
 
-  const title = `${review.title} 评测｜${review.reviewTitle}`;
+  const title = buildReviewTitle(review);
   const description = buildReviewDescription(review);
   const canonical = `${siteConfig.siteUrl}/review/${review.slug}`;
 
@@ -131,7 +141,7 @@ export default async function ReviewDetailPage({
         name: review.reviewTitle,
         reviewBody: review.verdict,
         author: { "@type": "Organization", name: author },
-        publisher: { "@type": "Organization", name: reviewBrand.name, url: `${siteConfig.siteUrl}/review` },
+        publisher: { "@type": "Organization", name: siteConfig.name, url: siteConfig.siteUrl },
         datePublished: review.publishedAt,
         dateModified: review.updatedAt,
         inLanguage: "zh-CN",
