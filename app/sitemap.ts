@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { absoluteUrl } from "@/lib/config";
 import { getAllGames, isGameIndexable } from "@/lib/games";
+import { getAllGuideArticles } from "@/lib/guide/articles";
 import { getAllReviews } from "@/lib/review/reviews";
 
 // Regenerate at runtime so the sitemap self-heals even if the build-time
@@ -64,6 +65,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
+  const guideArticles = await getAllGuideArticles();
+  const guideEntries: MetadataRoute.Sitemap = guideArticles.map((article) => ({
+    url: absoluteUrl(`/guide/${article.slug}`),
+    lastModified: safeDate(article.updatedAt, now),
+    changeFrequency: "monthly" as const,
+    priority: 0.75,
+  }));
+
   return [
     ...staticPages.map((page) => ({
       url: absoluteUrl(page.path),
@@ -71,6 +80,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: page.freq,
       priority: page.priority,
     })),
+    ...guideEntries,
     ...reviewEntries,
     ...gameEntries,
   ];

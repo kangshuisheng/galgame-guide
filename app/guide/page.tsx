@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { absoluteUrl } from "@/lib/config";
+import { getAllGuideArticles } from "@/lib/guide/articles";
 import { OG_IMAGE } from "@/lib/seo";
 import { GUIDE_FAQS } from "@/lib/sites-directory";
+
+export const revalidate = 3600;
 
 const PAGE_TITLE = "Galgame 新手指南｜从选作品到开始玩";
 const PAGE_DESC =
@@ -22,8 +25,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function GuidePage() {
+export default async function GuidePage() {
   const canonical = absoluteUrl("/guide");
+  const guideArticles = await getAllGuideArticles();
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -114,6 +118,27 @@ export default function GuidePage() {
             开始前先确认压缩包是否完整、系统区域和平台要求是否匹配，遇到乱码或兼容问题先查对应作品的资料说明。
           </p>
         </article>
+
+        {guideArticles.length > 0 && (
+          <section className="miao-hub-section" aria-labelledby="guide-topics">
+            <div className="miao-paper miao-legal">
+              <h2 id="guide-topics">专题教程与排障指南</h2>
+              <ul>
+                {guideArticles.map((article) => (
+                  <li key={article.slug}>
+                    <Link
+                      href={`/guide/${article.slug}`}
+                      className="miao-section-link"
+                    >
+                      <strong>{article.title}</strong>
+                    </Link>
+                    <p>{article.summary}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
 
         <section className="miao-hub-section" aria-labelledby="guide-faq">
           <div className="miao-paper miao-hub-faq">
