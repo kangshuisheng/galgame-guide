@@ -24,6 +24,7 @@ loadEnvConfig(process.cwd());
 const args = process.argv.slice(2);
 const limitArg = args.find((arg) => arg.startsWith("--limit="));
 const dryRun = args.includes("--dry-run");
+const noCap = args.includes("--no-cap");
 
 const dbUrl = process.env.TURSO_DATABASE_URL;
 const dbToken = process.env.TURSO_AUTH_TOKEN;
@@ -54,6 +55,7 @@ const stats = await runIntroGeneration({
   db,
   limit,
   ...resolved.config,
+  enforceDailyCap: !noCap,
   timeoutMs: Number(
     process.env.INTRO_AI_TIMEOUT_MS ?? resolved.config.timeoutMs,
   ),
