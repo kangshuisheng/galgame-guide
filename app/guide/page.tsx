@@ -4,9 +4,27 @@ import Link from "next/link";
 import { absoluteUrl } from "@/lib/config";
 import { getAllGuideArticles } from "@/lib/guide/articles";
 import { OG_IMAGE } from "@/lib/seo";
-import { GUIDE_FAQS } from "@/lib/sites-directory";
 
 export const revalidate = 3600;
+
+const GUIDE_FAQS: Array<[string, string]> = [
+  [
+    "Galgame 是什么？",
+    "Galgame 是以美少女角色和恋爱故事为核心的日本游戏类型，常见形式是视觉小说：以阅读剧情、选择分支为主，操作要求较低。",
+  ],
+  [
+    "第一次玩 Galgame 怎么选？",
+    "先从篇幅短、评价稳定、题材感兴趣的作品开始。喜欢推理就找悬疑，喜欢日常就找校园或恋爱；把第一部门槛放低，比追排行榜更容易玩下去。",
+  ],
+  [
+    "Galgame 一定要在电脑上玩吗？",
+    "不一定。PC 是最常见的平台，部分作品也有手机版或主机版；了解或入手前先看页面标注的平台和系统要求。",
+  ],
+  [
+    "去哪里查作品资料和口碑？",
+    "可以先在本站资料库按名称和标签搜索，再到快车评测查看五维评分、亮点与适合人群分析。",
+  ],
+];
 
 const PAGE_TITLE = "Galgame 新手指南｜从选作品到开始玩";
 const PAGE_DESC =
@@ -105,11 +123,9 @@ export default async function GuidePage() {
           <h2>去哪里挑作品和查资料？</h2>
           <p>
             不知道先玩什么时，可以先翻{" "}
-            <Link href="/collections" className="miao-section-link">Galgame 合集榜</Link> 或{" "}
-            <Link href="/review" className="miao-section-link">快车评测</Link>；确定作品名后，
-            在 <Link href="/archive" className="miao-section-link">作品资料库</Link> 或{" "}
-            <Link href="/sites#wiki" className="miao-section-link">资料与百科导航</Link> 核对版本、
-            语言和平台，再到 <Link href="/download" className="miao-section-link">下载入口指南</Link> 选择合适渠道。
+            <Link href="/review" className="miao-section-link">快车评测</Link> 了解五维评分与优缺点；确定作品名后，
+            在 <Link href="/archive" className="miao-section-link">作品资料库</Link> 核对简介、题材标签、
+            语言和运行平台，按设备环境做好运行准备。
           </p>
 
           <h2>运行前的准备</h2>

@@ -4,6 +4,25 @@ const nextConfig: NextConfig = {
   output: "standalone",
   compress: true,
   poweredByHeader: false,
+  async redirects() {
+    return [
+      {
+        source: "/sites",
+        destination: "https://krznav.com/",
+        permanent: true,
+      },
+      {
+        source: "/collections",
+        destination: "/archive",
+        permanent: true,
+      },
+      {
+        source: "/download",
+        destination: "/guide",
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     // Umami 脚本会从自身 src 推导上报地址：src 是 /stats/script.js，
     // 它就往 /stats/api/send 上报。两个路径都代理过去，HTML 里就只剩同源地址。

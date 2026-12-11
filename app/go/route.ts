@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 
-import { resolveCollectionSourceSlug } from "@/lib/collections";
 import { siteConfig } from "@/lib/config";
 
 /**
@@ -24,7 +23,7 @@ function escapeHtml(input: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function buildTransferHtml(payload: { to: string; collection: string }) {
+function buildTransferHtml(payload: { to: string }) {
   const safePayload = JSON.stringify(payload).replace(/</g, "\\u003c");
   const brand = escapeHtml(siteConfig.name);
 
@@ -186,12 +185,8 @@ function buildTransferHtml(payload: { to: string; collection: string }) {
 export function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const to = (params.get("to") ?? "").trim();
-  const collection = (params.get("collection") ?? "").trim();
 
-  const isValid =
-    (Boolean(collection) && Boolean(resolveCollectionSourceSlug(collection))) ||
-    to === "site" ||
-    OBJECT_ID.test(to);
+  const isValid = to === "site" || OBJECT_ID.test(to);
 
   if (!isValid) {
     return NextResponse.json(
@@ -207,7 +202,7 @@ export function GET(request: Request) {
     );
   }
 
-  return new NextResponse(buildTransferHtml({ to, collection }), {
+  return new NextResponse(buildTransferHtml({ to }), {
     status: 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",

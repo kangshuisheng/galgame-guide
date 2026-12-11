@@ -32,7 +32,7 @@ export const siteConfig = {
   englishName: "SSKChe · Galgame Guide",
   tagline: "先替你查清楚，再告诉你值不值得玩。",
   description:
-    "绅士快车收录全年龄安全整理的 Galgame 与视觉小说资料，支持按作品名、题材、平台与语言检索；下设作品资料库、快车评测与精选合集榜。",
+    "绅士快车收录全年龄安全整理的 Galgame 与视觉小说资料，支持按作品名、题材、平台与语言检索；下设作品资料库、快车评测与新手排障指南。",
   siteUrl: stripTrailingSlash(
     process.env.NEXT_PUBLIC_SITE_URL ?? defaultSiteUrl
   ),
@@ -102,25 +102,5 @@ export const buildMainSiteGameUrl = (sourceId: string) => {
   url.searchParams.set("utm_medium", "referral");
   // 和页脚友链分开计，否则两类流量在统计里完全混在一起
   url.searchParams.set("utm_campaign", "game_deeplink");
-  return url.toString();
-};
-
-const encodeCollectionSlug = (slug: string) =>
-  Array.from(slug)
-    .map((ch) =>
-      /[A-Za-z]/.test(ch)
-        ? `%${ch.charCodeAt(0).toString(16).toUpperCase()}`
-        : encodeURIComponent(ch),
-    )
-    .join("");
-
-export const buildMainSiteCollectionUrl = (sourceSlug: string) => {
-  const url = new URL(
-    `/collections/${encodeCollectionSlug(sourceSlug)}`,
-    siteConfig.mainSiteUrl,
-  );
-  url.searchParams.set("utm_source", "guide");
-  url.searchParams.set("utm_medium", "referral");
-  url.searchParams.set("utm_campaign", "collection_hub");
   return url.toString();
 };

@@ -161,7 +161,7 @@ export const buildHomeTitle = () =>
   "Galgame 与视觉小说资料库｜绅士快车";
 
 export const buildHomeDescription = () =>
-  "绅士快车收录全年龄安全整理的 Galgame 与视觉小说作品资料，支持按作品名、题材、平台和语言查找，并提供五维口碑评测与精选合集榜。";
+  "绅士快车收录全年龄安全整理的 Galgame 与视觉小说作品资料，支持按作品名、题材、平台和语言查找，并提供五维口碑评测与新手排障指南。";
 
 export const buildHomeKeywords = () => [
   ...sharedKeywords,

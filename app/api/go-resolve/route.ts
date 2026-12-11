@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { resolveCollectionSourceSlug } from "@/lib/collections";
 import {
-  buildMainSiteCollectionUrl,
   buildMainSiteFriendUrl,
   buildMainSiteGameUrl,
 } from "@/lib/config";
@@ -18,9 +16,9 @@ const NOINDEX_HEADERS = {
 } as const;
 
 export async function POST(request: Request) {
-  let body: { to?: unknown; collection?: unknown } = {};
+  let body: { to?: unknown } = {};
   try {
-    body = (await request.json()) as { to?: unknown; collection?: unknown };
+    body = (await request.json()) as { to?: unknown };
   } catch {
     return NextResponse.json(
       { error: "invalid body" },
@@ -29,13 +27,9 @@ export async function POST(request: Request) {
   }
 
   const to = typeof body.to === "string" ? body.to.trim() : "";
-  const collection = typeof body.collection === "string" ? body.collection.trim() : "";
 
   let target: string | null = null;
-  if (collection) {
-    const sourceSlug = resolveCollectionSourceSlug(collection);
-    if (sourceSlug) target = buildMainSiteCollectionUrl(sourceSlug);
-  } else if (to === "site") {
+  if (to === "site") {
     target = buildMainSiteFriendUrl();
   } else if (OBJECT_ID.test(to)) {
     target = buildMainSiteGameUrl(to);

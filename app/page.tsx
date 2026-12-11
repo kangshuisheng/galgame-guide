@@ -57,7 +57,7 @@ export default async function HomePage() {
   const homeFaqs: Array<[string, string]> = [
     [
       "绅士快车提供什么内容？",
-      "本站收录经过全年龄安全整理的 Galgame 与视觉小说作品档案、题材标签、五维口碑评测及精选合集榜单，不托管任何游戏本体文件。",
+      "本站收录经过全年龄安全整理的 Galgame 与视觉小说作品档案、题材标签、五维口碑评测及新手排障指南，不托管任何游戏本体文件。",
     ],
     [
       "如何按汉化版本或运行平台查找作品？",
@@ -203,7 +203,7 @@ export default async function HomePage() {
             <h2 className="miao-module-title">先把作品查明白</h2>
             <p className="miao-module-copy">
               简介、类型、平台、语言、版本和更新时间，一部作品一页档案。
-              找到想玩的，再跳去下载页。
+              先核对资料，再决定是否前往外部来源。
             </p>
             <div className="miao-module-foot">
               <span className="miao-module-count">{allGames.length} 部作品</span>
@@ -266,7 +266,7 @@ export default async function HomePage() {
             <span className="miao-kicker">怎么用</span>
             <h2 className="miao-section-title">三步找到想玩的</h2>
             <p className="miao-section-desc">
-              这里只放作品资料和下载入口，不放游戏文件。查资料、看类型、去下载，一条线走完。
+              这里只放公开作品资料与评测，不托管游戏文件。查资料、看评测、看排障指南，一条线走完。
             </p>
           </div>
           <div className="miao-howto-grid">
@@ -280,8 +280,8 @@ export default async function HomePage() {
                 body: "什么类型、哪个平台、什么版本、多久更新过，都写在页面上。有评测的还能直接看评分。",
               },
               {
-                title: "去下载页",
-                body: "点页面中间珊瑚色的 Download 按钮，跳到下载页面。本站不存游戏文件。",
+                title: "前往外部来源",
+                body: "核对好平台和版本后，点击页面中的外部来源按钮经中转页前往合作收录页。本站不存游戏文件。",
               },
             ].map((item, index) => (
               <article key={item.title} className="miao-howto-step">
