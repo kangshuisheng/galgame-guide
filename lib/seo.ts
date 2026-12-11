@@ -119,7 +119,7 @@ export const buildGameHeadline = (game: GameRecord) => {
 
 export const buildGameDescription = (game: GameRecord) => {
   const tags = game.tags.slice(0, 4).join("、") || "视觉小说";
-  const baseText = game.aiIntro || game.summary;
+  const baseText = (game.aiIntro || game.summary).replace(/\s+/g, " ").trim();
   let unique: string;
   if (baseText && baseText.length >= 80) {
     unique = baseText.length > 110 ? baseText.slice(0, 110) + "..." : baseText;
@@ -196,7 +196,7 @@ export const buildGameStructuredData = (game: GameRecord) => {
   const webpageId = `${pageUrl}#webpage`;
   const gameId = `${pageUrl}#game`;
   const breadcrumbId = `${pageUrl}#breadcrumb`;
-  const description = game.aiIntro ?? game.summary;
+  const description = (game.aiIntro ?? game.summary).replace(/\s+/g, " ").trim();
   const dateModified = toIsoDateTime(game.updatedAt);
 
   return {

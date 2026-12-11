@@ -84,27 +84,80 @@ export function cleanTitle(title: string): string {
 }
 
 /**
- * 去掉网盘/体积说明与命中黑名单的分句，只留作品本身的客观描述。
+ * 剥离上游原文中的 Markdown 标记、主站点评区、资源表格与敏感词句，
+ * 还原成干净、可分段渲染的纯文本说明。
  */
-export function cleanSummary(summary: string): string {
-  const stripped = String(summary ?? "")
+export function stripMarkdownFormatting(input: string): string {
+  return String(input ?? "")
+    .replace(/\r\n?/g, "\n")
+    // 1. 截断主站专属点评段（KK 点评 / [评级] / [锐评]）
+    .replace(/(?:##+\s*)?(?:💬\s*)?KK\s*点评[\s\S]*$/iu, "")
+    .replace(/\[(?:评级|锐评|碎嘴)\][\s\S]*$/u, "")
+    // 2. 移除主站 Markdown 资源信息表整段（单行展平与多行都覆盖）
+    .replace(/##+\s*(?:📋\s*)?资源信息[\s\S]*?(?=##+|$)/gu, "\n\n")
+    // 3. 移除残留 Markdown 表格行（如 `| 项目 | 内容 | | :--- | :--- |`）
+    .replace(/\|[^|\n]*\|(?:\s*\|[^|\n]*\|)+/g, " ")
+    .replace(/\|?\s*:?-{3,}:?\s*\|?/g, " ")
+    // 4. 将常见小节标题（## 🎮 游戏介绍 / ## ✨ 亮点 / ## ⚠️ 注意 等）转成段落分隔
+    .replace(
+      /##+\s*(?:[\p{Emoji_Presentation}\p{Extended_Pictographic}]\uFE0F?\s*)?(?:游戏介绍|作品介绍|剧情简介|玩法特点|亮点|特色|注意|注意事项|说明|简介|背景)\s*/gu,
+      "\n\n",
+    )
+    // 5. 移除剩余任意 Markdown 标题井号
+    .replace(/(?:^|\s)#{1,6}\s+/g, "\n\n")
+    // 6. 还原 Markdown 链接、加粗、斜体、行内代码、引用符
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, " ")
+    .replace(/\[([^\]]+)\]\((?:https?:\/\/[^)]+)\)/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/__([^_]+)__/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/(?:^|\n)\s*>\s*/g, "\n")
+    // 7. 将列表项前缀转为换行（兼容单行展平里的 ` - 文本`）
+    .replace(/(?:^|\n)\s*[-*•]\s+/g, "\n")
+    .replace(/\s+-\s+(?=[\u4e00-\u9fffA-Za-z0-9])/g, "\n")
+    // 8. 清理残留星号、品牌水印与网盘/体积标注
+    .replace(/[*_~]+/g, "")
+    .replace(/(?:KrzACG|K站)/giu, "")
     .replace(
       /[【\[]\s*(?:度盘|百度云盘|百度网盘|百度|云盘|夸克|夸克网盘|迅雷|TG|PP)[^】\]]*[】\]]/gu,
       " ",
     )
     .replace(/[【\[]\s*(?:R18|成人向|MMD|VAM)\s*[】\]]/giu, " ")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
 
-  const segments = stripped.split(/[/／|｜，,、;；]/u);
-  const kept = segments
-    .map((segment) => segment.trim())
-    .filter((segment) => segment.length > 0 && !HARD_NSFW_PATTERN.test(segment));
+/**
+ * 去掉 Markdown 语法、网盘说明与命中黑名单的句子，只留作品本身的干净客观段落。
+ */
+export function cleanSummary(summary: string): string {
+  const plain = stripMarkdownFormatting(summary);
+  if (!plain) return "";
 
-  let text = kept.join(" / ");
-  if (text.length < 12) {
-    text = stripNsfwText(stripped);
+  const rawParagraphs = plain
+    .split(/\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const cleanParagraphs: string[] = [];
+  for (const para of rawParagraphs) {
+    // 按完整句末标点切分，保留可读的自然句，仅过滤命中黑名单的句子
+    const sentences = para.match(/[^。！？!?]+[。！？!?]?/gu) ?? [para];
+    const safeSentences = sentences
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0 && !HARD_NSFW_PATTERN.test(s));
+    const joined = safeSentences.join("").trim();
+    if (joined.length >= 8) {
+      cleanParagraphs.push(joined);
+    }
   }
-  return text.replace(/\s+/g, " ").replace(/^[\s/／|｜]+|[\s/／|｜]+$/gu, "");
+
+  let text = cleanParagraphs.join("\n\n");
+  if (text.length < 20) {
+    text = stripNsfwText(plain);
+  }
+  return text.replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 /**
@@ -113,4 +166,14 @@ export function cleanSummary(summary: string): string {
 export function buildSummaryText(summary: string): string {
   const cleaned = cleanSummary(summary);
   return cleaned.length >= 20 ? cleaned : "";
+}
+
+/**
+ * 将简介按空行/换行拆分为可供页面分段渲染的段落数组。
+ */
+export function splitParagraphs(text: string): string[] {
+  return String(text ?? "")
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
 }

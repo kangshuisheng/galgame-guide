@@ -119,17 +119,17 @@ export default function SitesPage() {
 
         <section className="miao-paper miao-hub-entry-box" aria-labelledby="official-entry-box">
           <div>
-            <span className="miao-hub-eyebrow">官方地址发布页与状态中心</span>
-            <h2 id="official-entry-box">找可用入口或备用线路，先看这里</h2>
+            <span className="miao-hub-eyebrow">本站永久入口与书签保存</span>
+            <h2 id="official-entry-box">收藏本站地址，随时检索资料与评测</h2>
             <p>
-              下面地址可复制到浏览器直接打开；如果线路响应较慢，可随时通过官方地址发布页与状态中心{" "}
-              <a href="https://krzacg.net/" target="_blank" rel="noopener noreferrer" className="miao-section-link">
-                krzacg.net ↗
+              下面地址可复制到浏览器直接打开并加入收藏夹；如果想继续查找更多二次元与 AI 实用工具，也可前往{" "}
+              <a href="https://krznav.com/" target="_blank" rel="noopener noreferrer" className="miao-section-link">
+                krznav.com ↗
               </a>{" "}
-              查看实时在线线路。
+              浏览分类导航。
             </p>
           </div>
-          <CopyAddressBox address="krzacg.net" />
+          <CopyAddressBox address="sskche.com" />
         </section>
 
         {SITE_GROUPS.map((group) => {

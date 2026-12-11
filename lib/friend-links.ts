@@ -21,9 +21,26 @@ interface RemoteFriendLinksPayload {
   }>;
 }
 
+const BLOCKED_FRIEND_HOSTS = ["krzvv.com", "krzacg.com", "krzacg.cc", "krzacg.net"];
+
+function isAllowedSfwFriendLink(name: string, url: string): boolean {
+  if (/krzacg/i.test(name)) return false;
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return !BLOCKED_FRIEND_HOSTS.some(
+      (blocked) => host === blocked || host.endsWith(`.${blocked}`),
+    );
+  } catch {
+    return false;
+  }
+}
+
 export const getFriendLinks = cache(
   async (): Promise<{ heading: string; links: FriendLink[] }> => {
-    const fallback = { heading: FRIEND_LINKS_HEADING, links: FRIEND_LINKS };
+    const safeFallbackLinks = FRIEND_LINKS.filter((item) =>
+      isAllowedSfwFriendLink(item.name, item.url),
+    );
+    const fallback = { heading: FRIEND_LINKS_HEADING, links: safeFallbackLinks };
     const baseUrl = process.env.FRIEND_LINKS_URL?.replace(/\/+$/, "");
     const readKey = process.env.FRIEND_LINKS_KEY;
     if (!baseUrl || !readKey) return fallback;
@@ -49,12 +66,7 @@ export const getFriendLinks = cache(
             ) {
               return false;
             }
-            try {
-              const host = new URL(item.url).hostname.toLowerCase();
-              return host !== "krzvv.com" && !host.endsWith(".krzvv.com");
-            } catch {
-              return false;
-            }
+            return isAllowedSfwFriendLink(item.name, item.url);
           },
         )
         .map((item) => ({

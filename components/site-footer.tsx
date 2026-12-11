@@ -47,7 +47,7 @@ export async function SiteFooter() {
           <div>
             <h3 className="miao-footer-heading">{heading}</h3>
             <p className="miao-footer-desc">
-              本站只整理资料，不存游戏文件。下载请到资源站。
+              本站只整理公开资料与评测，不托管任何游戏文件。
             </p>
             <form className="miao-footer-go" action="/go" method="get" target="_blank">
               <input type="hidden" name="to" value="site" />

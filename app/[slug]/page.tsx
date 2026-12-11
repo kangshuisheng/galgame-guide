@@ -7,6 +7,7 @@ import { BookmarkHint } from "@/components/bookmark-hint";
 import { MainSiteCta, MobileStickyCta } from "@/components/main-site-cta";
 import { RelatedGames } from "@/components/related-games";
 import { CatMascot } from "@/components/review/cat-mascot";
+import { splitParagraphs } from "@/lib/content-clean";
 import {
   getAllGames,
   getGameBySlug,
@@ -156,11 +157,19 @@ export default async function GamePage({
             <section className="miao-detail-section">
               <SectionHeading>作品简介</SectionHeading>
 
-              {game.aiIntro || game.summary ? (
+              {splitParagraphs(game.aiIntro ?? game.summary).length > 0 ? (
+                <div className="space-y-3">
+                  {splitParagraphs(game.aiIntro ?? game.summary).map((paragraph, idx) => (
+                    <p key={idx} className="miao-detail-text">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              ) : (
                 <p className="miao-detail-text">
-                  {game.aiIntro ?? game.summary}
+                  该作品的中性资料简介正在整理中，可先参考下方标签与收录信息。
                 </p>
-              ) : null}
+              )}
 
               {game.aiPoints.length > 0 && (
                 <ul className="miao-detail-points">
@@ -246,7 +255,7 @@ export default async function GamePage({
 
             <div className="miao-side-note">
               <CatMascot className="miao-side-mascot" />
-              <p>资料看清楚了，再决定要不要点下载。</p>
+              <p>先核对作品简介与版本，再决定是否前往外部来源。</p>
             </div>
           </aside>
         </div>

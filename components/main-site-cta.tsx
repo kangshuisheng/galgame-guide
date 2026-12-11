@@ -54,7 +54,7 @@ export function MainSiteCta({ sourceId, title }: { sourceId: string; title: stri
     <section className="miao-download">
       <p className="miao-download-label">
         <span className="cta-live-dot" aria-hidden="true" />
-        Download · 资源下载
+        外部来源 · 收录渠道
       </p>
 
       <form className="miao-download-form" action="/go" method="get" target="_blank">
@@ -72,8 +72,8 @@ export function MainSiteCta({ sourceId, title }: { sourceId: string; title: stri
         </span>
 
         <span className="miao-download-copy">
-          <span className="miao-download-title">Download</span>
-          <span className="miao-download-sub">前往下载页 · 免费 · 无需注册</span>
+          <span className="miao-download-title">查看外部来源</span>
+          <span className="miao-download-sub">经中转页前往合作收录页 · 本站不存文件</span>
         </span>
 
         <span className="miao-download-arrow cta-arrow" aria-hidden="true">→</span>
@@ -82,7 +82,7 @@ export function MainSiteCta({ sourceId, title }: { sourceId: string; title: stri
       </form>
 
       <p className="miao-download-note">
-        打开《{title}》的下载页面 · 本站不存游戏文件
+        查看《{title}》的外部收录渠道 · 本站仅整理公开资料，不托管游戏文件
       </p>
     </section>
   );
@@ -104,8 +104,8 @@ export function MobileStickyCta({ sourceId }: { sourceId: string }) {
           <DownloadIcon className="size-5" />
         </span>
         <span className="miao-download-copy">
-          <span className="miao-download-title miao-download-title--sm">Download</span>
-          <span className="miao-download-sub">前往下载页 · 免费</span>
+          <span className="miao-download-title miao-download-title--sm">查看外部来源</span>
+          <span className="miao-download-sub">前往外部收录页</span>
         </span>
         <span className="miao-download-arrow cta-arrow" aria-hidden="true">→</span>
         <span className="cta-shine" aria-hidden="true" />

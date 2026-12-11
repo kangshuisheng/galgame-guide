@@ -1,6 +1,12 @@
 import { cache } from "react";
 import { db } from "./db";
-import { buildSummaryText, cleanTitle, filterTags, isBlockedTag } from "@/lib/content-clean";
+import {
+  buildSummaryText,
+  cleanTitle,
+  filterTags,
+  isBlockedTag,
+  stripMarkdownFormatting,
+} from "@/lib/content-clean";
 import {
   isBlockedSfwText,
   isHardNsfwSlug,
@@ -74,7 +80,7 @@ const mapRowToGame = (row: RawRow, allowedTags: Set<string>): GameRecord => {
  * 页面不会因为一条脏数据整页变成成人内容页。
  */
 function parseAiIntro(raw: unknown): string | null {
-  const text = String(raw ?? "").trim();
+  const text = stripMarkdownFormatting(String(raw ?? ""));
   if (text.length < 40) return null;
   if (isBlockedSfwText(text)) return null;
   return text;
@@ -95,12 +101,12 @@ function parseAiPoints(raw: unknown): string[] {
 }
 
 /**
- * 质量门槛：仅内容充分且 100% SFW 的页面允许被索引及进入 sitemap.xml。
- * 随着每日 AI 简介自动补跑，未达标条目会在补充完整后自然进入索引。
+ * 严格 SFW 索引门禁：仅已经过 AI 中性改写（aiIntro >= 60 且通过最新 SFW 黑名单）的
+ * 作品页允许被搜索引擎索引及进入 sitemap.xml；未润色的原始主站简介统一 noindex, follow，
+ * 避免原始文本与主站雷同或携带漏网敏感表述污染新域权重。
  */
 export function isGameIndexable(game: GameRecord): boolean {
-  if (game.aiIntro && game.aiIntro.length >= 60) return true;
-  return game.summary.length >= 80;
+  return Boolean(game.aiIntro && game.aiIntro.length >= 60);
 }
 
 const ASCII_REGEX = /^[\x00-\x7F]+$/;
