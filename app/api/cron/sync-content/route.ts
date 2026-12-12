@@ -6,6 +6,7 @@ import { siteConfig } from "@/lib/config";
 import { db } from "@/lib/db";
 import { invalidateGamesCache } from "@/lib/games";
 import { submitSlugs } from "@/lib/indexnow.mjs";
+import { isCronAuthorized } from "@/lib/intro/cron.mjs";
 import { runCatalogSync } from "@/lib/sync/engine.mjs";
 
 export const maxDuration = 60;
@@ -15,28 +16,18 @@ export const dynamic = "force-dynamic";
 // 也不会把函数执行时间拖长。要补历史用 `pnpm content:sync --full`。
 const INCREMENTAL_MAX_PAGES = Number(process.env.CRON_SYNC_MAX_PAGES ?? 2);
 
-function isAuthorized(authorization: string | null, userAgent: string | null) {
-  // 配置了 CRON_SECRET 就只认 Bearer。旧实现允许 UA 含 "vercel-cron" 直接放行，
-  // 而 UA 可以随意伪造，等于密钥配了也不生效。
-  if (siteConfig.cronSecret) {
-    return authorization === `Bearer ${siteConfig.cronSecret}`;
-  }
-  // 未配置密钥时保留 Vercel Cron 的 UA 识别，避免直接打断计划任务。
-  return Boolean(userAgent?.includes("vercel-cron"));
-}
-
 export async function GET(request: Request) {
   const requestHeaders = await headers();
   const authorization = requestHeaders.get("authorization");
-  const userAgent = requestHeaders.get("user-agent");
 
   if (!siteConfig.cronSecret) {
-    console.warn(
-      "[Cron] CRON_SECRET is not configured; falling back to User-Agent check. Set CRON_SECRET to enforce bearer auth."
+    console.error(
+      "[Cron] CRON_SECRET is not configured; denying sync-content request (fail-closed)."
     );
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!isAuthorized(authorization, userAgent)) {
+  if (!isCronAuthorized(authorization)) {
     console.error("[Cron] Unauthorized access attempt.");
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

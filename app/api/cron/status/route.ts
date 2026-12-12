@@ -11,9 +11,8 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const requestHeaders = await headers();
   const authorization = requestHeaders.get("authorization");
-  const userAgent = requestHeaders.get("user-agent");
 
-  if (!isCronAuthorized(authorization, userAgent)) {
+  if (!isCronAuthorized(authorization)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
