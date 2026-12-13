@@ -7,7 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 ## Agent Guidance
 
 ### Tech Stack
-- Next.js 16.2.12 (App Router), React 19.2.4, TypeScript 5
+- Next.js 16.5.1 (App Router), React 19.2.9, TypeScript 5
 - TailwindCSS 4 (CSS-based config in `app/globals.css`, no `tailwind.config.ts`)
 - ESLint 9 flat config (`eslint.config.mjs`)
 - Database: Turso/libSQL via `@libsql/client`
