@@ -5,8 +5,9 @@ import type { ReactNode } from "react";
 
 import { CatMascot } from "@/components/review/cat-mascot";
 import { ScoreBars } from "@/components/review/score-bars";
-import { reviewBrand, siteConfig } from "@/lib/config";
+import { absoluteUrl, reviewBrand, siteConfig } from "@/lib/config";
 import { getAllGames } from "@/lib/games";
+import { getAllGuideArticles } from "@/lib/guide/articles";
 import { getReviewBySlug, getReviewSlugs } from "@/lib/review/reviews";
 import { getReviewTier } from "@/lib/review/tier";
 import type { ReviewRecord } from "@/lib/review/types";
@@ -115,12 +116,18 @@ export default async function ReviewDetailPage({
   const review = await getReviewBySlug(slug);
   if (!review) notFound();
 
-  const allGames = await getAllGames();
+  const [allGames, guideArticles] = await Promise.all([
+    getAllGames(),
+    getAllGuideArticles(),
+  ]);
+  const relatedGuides = guideArticles.slice(0, 3);
   const matchedGame = review.guideSlug
     ? allGames.find((game) => game.slug === review.guideSlug)
     : allGames.find((game) => game.title === review.title);
   const tier = getReviewTier(review.overall);
   const reviewUrl = `${siteConfig.siteUrl}/review/${review.slug}`;
+  const homeUrl = absoluteUrl("/");
+  const reviewOgImageUrl = absoluteUrl(REVIEW_OG_IMAGE.url);
   const gameId = `${reviewUrl}#videogame`;
   const reviewId = `${reviewUrl}#review`;
   const breadcrumbId = `${reviewUrl}#breadcrumb`;
@@ -138,10 +145,25 @@ export default async function ReviewDetailPage({
       {
         "@type": "Review",
         "@id": reviewId,
+        url: reviewUrl,
+        mainEntityOfPage: { "@type": "WebPage", "@id": reviewUrl },
         name: review.reviewTitle,
         reviewBody: review.verdict,
-        author: { "@type": "Organization", name: author },
-        publisher: { "@type": "Organization", name: siteConfig.name, url: siteConfig.siteUrl },
+        author: {
+          "@type": "Organization",
+          name: author,
+          url: siteConfig.siteUrl,
+        },
+        publisher: {
+          "@type": "Organization",
+          "@id": `${homeUrl}#organization`,
+          name: siteConfig.name,
+          url: siteConfig.siteUrl,
+          logo: {
+            "@type": "ImageObject",
+            url: reviewOgImageUrl,
+          },
+        },
         datePublished: review.publishedAt,
         dateModified: review.updatedAt,
         inLanguage: "zh-CN",
@@ -176,15 +198,19 @@ export default async function ReviewDetailPage({
           { "@type": "ListItem", position: 3, name: review.title },
         ],
       },
-      {
-        "@type": "FAQPage",
-        "@id": faqId,
-        mainEntity: review.faq.map((item) => ({
-          "@type": "Question",
-          name: item.question,
-          acceptedAnswer: { "@type": "Answer", text: item.answer },
-        })),
-      },
+      ...(review.faq.length > 0
+        ? [
+            {
+              "@type": "FAQPage",
+              "@id": faqId,
+              mainEntity: review.faq.map((item) => ({
+                "@type": "Question",
+                name: item.question,
+                acceptedAnswer: { "@type": "Answer", text: item.answer },
+              })),
+            },
+          ]
+        : []),
     ],
   };
 
@@ -192,7 +218,9 @@ export default async function ReviewDetailPage({
     <main className="review-page review-detail-page">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
 
       <div className="review-container">
@@ -308,6 +336,28 @@ export default async function ReviewDetailPage({
                     </details>
                   ))}
                 </div>
+              </section>
+            ) : null}
+
+            {relatedGuides.length > 0 ? (
+              <section className="review-section">
+                <SectionHeading>新手指南与排障</SectionHeading>
+                <div className="review-similar-grid">
+                  {relatedGuides.map((guide) => (
+                    <Link
+                      key={guide.slug}
+                      href={`/guide/${guide.slug}`}
+                      className="review-similar-link"
+                    >
+                      {guide.title} <span aria-hidden="true">→</span>
+                    </Link>
+                  ))}
+                </div>
+                <p className="mt-3">
+                  <Link href="/guide" className="review-inline-link">
+                    查看全部新手指南与排障 →
+                  </Link>
+                </p>
               </section>
             ) : null}
 

@@ -188,7 +188,7 @@ export default async function ReviewIndexPage() {
           <div>
             <p className="review-cta-title">想先查作品资料？</p>
             <p className="review-cta-copy">
-              评测只写结论；作品简介、类型标签、平台和下载入口都在资料库。
+              评测只写结论；作品简介、类型标签、发行平台与语言版本都在资料库。
             </p>
           </div>
           <Link href="/archive" className="review-cta-button">

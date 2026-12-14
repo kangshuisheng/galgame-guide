@@ -36,26 +36,34 @@ export async function GET(request: Request) {
       log: (message) => console.log(message),
     });
 
+    let indexNow: {
+      ok: boolean;
+      submitted: number;
+      status: number;
+      message?: string;
+    } | null = null;
+
     if (!dryRun && stats.written > 0) {
       invalidateGuidesCache();
       revalidatePath("/");
       revalidatePath("/guide");
       revalidatePath("/sitemap.xml");
-      const notifyPaths = stats.writtenGuides.map((g) => `/guide/${g.slug}`);
-      for (const p of notifyPaths) revalidatePath(p);
-      await submitUrls({
+      const guidePaths = stats.writtenGuides.map((g) => `/guide/${g.slug}`);
+      for (const p of guidePaths) revalidatePath(p);
+      indexNow = await submitUrls({
         siteUrl: siteConfig.siteUrl,
         key: siteConfig.indexNowKey,
-        paths: notifyPaths,
+        paths: ["/guide", ...guidePaths],
         log: (message) => console.log(message),
       });
     }
 
     const durationMs = Date.now() - startedAt;
-    console.log("[Cron] generate-guide done:", { ...stats, durationMs });
+    console.log("[Cron] generate-guide done:", { ...stats, indexNow, durationMs });
     return NextResponse.json({
       ok: true,
       ...stats,
+      indexNow,
       durationMs,
       generatedAt: new Date().toISOString(),
     });

@@ -14,6 +14,7 @@
     "dedupe:games": "node scripts/dedupe-games.mjs",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --test",
     "indexnow:all": "node scripts/indexnow-submit.mjs",
     "review:init": "node scripts/review/init-db.mjs",
     "review:seed": "node scripts/review/seed-pilot.mjs",

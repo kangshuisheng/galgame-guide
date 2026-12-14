@@ -9,6 +9,7 @@ import {
 } from "@/lib/content-clean";
 import {
   isBlockedSfwText,
+  isDirtyArchiveSlug,
   isHardNsfwSlug,
   isHardNsfwTitle,
 } from "@/lib/sfw-guard.mjs";
@@ -238,7 +239,10 @@ const getGamesCacheEntry = cache(async (): Promise<GamesCacheEntry> => {
         "SELECT source_id, slug, title, summary, tags, views, created_at, updated_at, source_hash, ai_intro, ai_points, ai_generated_at FROM games ORDER BY published_at DESC",
       );
       const cleanRows = result.rows.filter(
-        (row) => !isHardNsfwSlug(row.slug) && !isHardNsfwTitle(row.title),
+        (row) =>
+          !isHardNsfwSlug(row.slug) &&
+          !isDirtyArchiveSlug(row.slug) &&
+          !isHardNsfwTitle(row.title),
       );
       const allowedTags = buildAllowedTags(cleanRows.map((row) => parseTags(row.tags)));
       const games = cleanRows.map((row) => mapRowToGame(row, allowedTags));

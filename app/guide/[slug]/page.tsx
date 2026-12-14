@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { absoluteUrl } from "@/lib/config";
+import { absoluteUrl, reviewBrand, siteConfig } from "@/lib/config";
+import { getAllGames, isGameIndexable } from "@/lib/games";
 import {
   getAllGuideArticles,
   getGuideArticleBySlug,
 } from "@/lib/guide/articles";
+import { getAllReviews } from "@/lib/review/reviews";
 import { OG_IMAGE } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -60,12 +62,27 @@ export default async function GuideArticlePage({ params }: PageProps) {
   const article = await getGuideArticleBySlug(slug);
   if (!article) notFound();
 
-  const allArticles = await getAllGuideArticles();
+  const [allArticles, allReviews, allGames] = await Promise.all([
+    getAllGuideArticles(),
+    getAllReviews(),
+    getAllGames(),
+  ]);
   const related = allArticles
     .filter((item) => item.slug !== article.slug)
     .slice(0, 4);
+  const topReviews = [...allReviews]
+    .sort((left, right) => right.overall - left.overall)
+    .slice(0, 4);
+  const indexableGames = allGames.filter(isGameIndexable);
+  const relatedGames = [
+    ...(indexableGames.length > 0 ? indexableGames : allGames),
+  ]
+    .sort((left, right) => right.views - left.views)
+    .slice(0, 6);
 
   const canonical = absoluteUrl(`/guide/${article.slug}`);
+  const homeUrl = absoluteUrl("/");
+  const ogImageUrl = absoluteUrl(OG_IMAGE.url);
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -73,8 +90,25 @@ export default async function GuideArticlePage({ params }: PageProps) {
         "@type": "Article",
         "@id": `${canonical}#article`,
         url: canonical,
+        mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
         headline: article.title,
         description: article.summary,
+        image: ogImageUrl,
+        author: {
+          "@type": "Organization",
+          name: reviewBrand.editorialTeam,
+          url: siteConfig.siteUrl,
+        },
+        publisher: {
+          "@type": "Organization",
+          "@id": `${homeUrl}#organization`,
+          name: siteConfig.name,
+          url: siteConfig.siteUrl,
+          logo: {
+            "@type": "ImageObject",
+            url: ogImageUrl,
+          },
+        },
         datePublished: article.publishedAt,
         dateModified: article.updatedAt,
         inLanguage: "zh-CN",
@@ -99,7 +133,7 @@ export default async function GuideArticlePage({ params }: PageProps) {
         "@type": "BreadcrumbList",
         "@id": `${canonical}#breadcrumb`,
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "首页", item: absoluteUrl("/") },
+          { "@type": "ListItem", position: 1, name: "首页", item: homeUrl },
           {
             "@type": "ListItem",
             position: 2,
@@ -121,6 +155,14 @@ export default async function GuideArticlePage({ params }: PageProps) {
         }}
       />
       <div className="miao-container miao-narrow">
+        <nav className="miao-breadcrumb" aria-label="面包屑">
+          <Link href="/">首页</Link>
+          <span aria-hidden="true">/</span>
+          <Link href="/guide">新手指南</Link>
+          <span aria-hidden="true">/</span>
+          <span>{article.title}</span>
+        </nav>
+
         <header className="miao-page-head">
           <span className="miao-kicker">
             <span className="miao-kicker-dot" aria-hidden="true" />
@@ -170,6 +212,60 @@ export default async function GuideArticlePage({ params }: PageProps) {
                 <li>
                   <Link href="/guide" className="miao-section-link">
                     返回新手指南总览
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </section>
+        )}
+
+        {topReviews.length > 0 && (
+          <section
+            className="miao-hub-section"
+            aria-labelledby="guide-related-reviews"
+          >
+            <div className="miao-paper miao-legal">
+              <h2 id="guide-related-reviews">高分快车评测</h2>
+              <ul>
+                {topReviews.map((review) => (
+                  <li key={review.slug}>
+                    <Link
+                      href={`/review/${review.slug}`}
+                      className="miao-section-link"
+                    >
+                      {review.title}（{review.overall.toFixed(1)} 分）—{" "}
+                      {review.reviewTitle}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link href="/review" className="miao-section-link">
+                    查看全部快车评测 →
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </section>
+        )}
+
+        {relatedGames.length > 0 && (
+          <section
+            className="miao-hub-section"
+            aria-labelledby="guide-related-games"
+          >
+            <div className="miao-paper miao-legal">
+              <h2 id="guide-related-games">热门作品资料</h2>
+              <ul>
+                {relatedGames.map((game) => (
+                  <li key={game.slug}>
+                    <Link href={`/${game.slug}`} className="miao-section-link">
+                      {game.title}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link href="/archive" className="miao-section-link">
+                    浏览完整作品资料库 →
                   </Link>
                 </li>
               </ul>

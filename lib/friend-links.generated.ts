@@ -13,21 +13,9 @@ export const FRIEND_LINKS_HEADING = "相关站点";
 
 export const FRIEND_LINKS: FriendLink[] = [
   {
-    "name": "KrzACG 官网入口",
-    "url": "https://krzacg.net",
-    "description": "KrzACG 地址发布页：主站打不开时的回家页，按「进主站（线路 A/B）」与「找不到入口（导航 A/B/C）」分区。",
-    "adult": false
-  },
-  {
-    "name": "KrzACG 运行状态",
-    "url": "https://krzacg.net/status",
-    "description": "主站、备用线路及核心服务的实时在线状态监控。",
-    "adult": false
-  },
-  {
     "name": "KRZNAV 网站导航",
     "url": "https://krznav.com",
-    "description": "网站导航，分 ACG 二次元、AI 工具、Web3 三个模块。",
+    "description": "ACG 二次元与 AI 工具导航",
     "adult": false
   }
 ];

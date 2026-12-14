@@ -28,14 +28,14 @@ export default function AboutPage() {
           <h1>关于 绅士快车</h1>
           <p>
             绅士快车（Galgame Guide）是一个全年龄安全整理的 Galgame 与视觉小说索引站点，
-            下面分「资料库」和「快车评测」两个模块。
+            下面分「资料库」「快车评测」和「新手指南」三个模块。
           </p>
         </header>
 
         <article className="miao-paper miao-legal">
           <p>
             资料库帮你查作品：想找哪部游戏，先在这儿看清楚它是什么、什么类型、
-            什么版本、哪个平台，再去下载。快车评测帮你看结论：
+            什么版本、哪个平台与语言支持，避免盲目入坑。快车评测帮你看结论：
             按剧情、角色、音乐、美术、系统五个维度打分，告诉你值不值得玩、适合谁玩。
           </p>
 
@@ -43,7 +43,7 @@ export default function AboutPage() {
           <ul>
             <li><strong>作品资料</strong>：简介、类型标签、平台、语言、版本和更新时间。</li>
             <li><strong>查找</strong>：按作品名、题材或平台搜，也能按热度或更新时间排序。</li>
-            <li><strong>下载入口</strong>：每部作品页都有珊瑚色的 Download 下载按钮，点进去就是下载页面。</li>
+            <li><strong>新手指南</strong>：整理视觉小说运行环境、乱码修复与存档迁移等全年龄实用排障文章。</li>
             <li><strong>快车评测</strong>：五个评分维度、结论、亮点、不足和适合谁，一次讲清楚。</li>
           </ul>
 
