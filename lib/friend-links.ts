@@ -21,10 +21,10 @@ interface RemoteFriendLinksPayload {
   }>;
 }
 
-const BLOCKED_FRIEND_HOSTS = ["krzvv.com", "krzacg.com", "krzacg.cc", "krzacg.net"];
+// 允许链接中性 SFW 发布页（krzacg.net），严格拦截主站/备用域与影视旧域。
+const BLOCKED_FRIEND_HOSTS = ["krzvv.com", "krzacg.com", "krzacg.cc"];
 
-function isAllowedSfwFriendLink(name: string, url: string): boolean {
-  if (/krzacg/i.test(name)) return false;
+function isAllowedSfwFriendLink(_name: string, url: string): boolean {
   try {
     const host = new URL(url).hostname.toLowerCase();
     return !BLOCKED_FRIEND_HOSTS.some(

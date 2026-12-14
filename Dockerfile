@@ -16,7 +16,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 ARG NEXT_PUBLIC_SITE_URL=https://sskche.com
-ARG NEXT_PUBLIC_MAIN_SITE_URL=https://www.krzacg.com
+ARG NEXT_PUBLIC_MAIN_SITE_URL=https://krzacg.net
 ARG TURSO_DATABASE_URL
 ARG TURSO_AUTH_TOKEN
 ARG CONTENT_SOURCE_API_URL
