@@ -1,64 +1,23 @@
-<!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
+# galgame-guide — Agent Rules
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-<!-- END:nextjs-agent-rules -->
+## 关键事实
 
-## Agent Guidance
+- 技术栈：Next.js 16 (App Router) + React 19 + Tailwind CSS v4 + Turso/libSQL（`@libsql/client`）。
+- 生产域 `sskche.com`（2026-12 迁自旧域 `galgame.krzvv.com`）部署在 `46.250.228.163`（Coolify Docker standalone），走 Cloudflare 橙云 **Full (strict)**。
+- **AI 边界**：旧版 AI 攻略链路已删除，不要重新引入；目前仅保留作品简介生成脚本 `/api/cron/generate-intro`（Cloudflare / 本机 `intro:gen:zenmux` & `intro:gen:groq`），运行时不依赖 AI 密钥。
 
-### Tech Stack
-- Next.js 16.5.1 (App Router), React 19.2.9, TypeScript 5
-- TailwindCSS 4 (CSS-based config in `app/globals.css`, no `tailwind.config.ts`)
-- ESLint 9 flat config (`eslint.config.mjs`)
-- Database: Turso/libSQL via `@libsql/client`
+## 验证命令
 
-### Critical Commands
-- `pnpm install` — install deps
-- `pnpm dev` — start dev server
-- `pnpm build` — production build（`build-redirects` + `next build`，**不含**数据同步）
-- `pnpm lint` — ESLint (runs `eslint` directly, not `next lint`)
-- `pnpm content:sync` — fetch catalog fields from the API and write them to the DB
-- `pnpm dedupe:games` — 合并重复 source_id（默认 dry-run，`--apply` 才写库）
-- `pnpm db:init` — initialize database schema
+```bash
+pnpm lint && pnpm test
+# 发版或改路由/页面结构时加跑：
+pnpm build
+```
 
-### Environment Setup
-- 本地用 `.env`（Next.js 会自动加载），字段见 `.env.example`
-- **Required for DB operations**: `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`
-- 运行时不需要任何 AI 配置。AI 攻略链路已于 2026-08 删除，**不要重新引入**；`.env` 里若残留 `AI_*` 变量应清理并轮换密钥
+## 关键约束（代码或编译期不报错的坑）
 
-### Architecture
-- On-demand ISR for `app/[slug]/page.tsx`; unknown slugs return 404.
-- 2026-12-03 已合并原独立静态卫星站 `gal-landing`（`/sites` `/download` `/guide`）与 `gal-collections`（`/collections`，合集跳转经 `/go?collection=` 出站隔离），2026-12-10 主站从旧域 `galgame.krzvv.com` 迁至洁净独立域 `sskche.com`。
-- Data source: Turso DB (primary); catalog pages expose only source-backed fields.
-- Content pipeline: `scripts/sync-content.mjs` fetches catalog fields from the API and writes them to DB; it does not generate guide text.
-- 作品档案页统一 `noindex, follow`；sitemap 只提交首页、索引和说明页。
-
-### Build & Deploy
-- `pnpm build` = `node scripts/build-redirects.mjs && next build`。**数据同步不在 build 里**；原 `vercel.json` 已随迁出 Vercel 删除。
-- **日常同步是自动的**：Coolify Scheduled Task 每天 03:00（东八区，UTC 19:00）调用本机容器 `http://127.0.0.1:3000/api/cron/sync-content`，该路由直接拉取主站最新 2 页写 Turso，并 `revalidatePath("/")`、`/archive`。
-- **作品介绍**：通过 `/api/cron/generate-intro` 按需/定时跑 Cloudflare；ZenMux / Groq 走本机 DSH 每日任务。
-- 手动命令只用于回填/排查：`pnpm content:sync`（增量 2 页）、`--full`（200 页）、`--dry-run`。路由与 CLI 共用 `lib/sync/engine.mjs`。
-- 主站已删除 `/api/posts/hot-feed`（KrzACG `1fce7991`，2026-10-14）。当前用 `/api/posts/latest` 过渡；公开契约 `/api/public/v1` 目前没有 posts 端点。
-- Turso free tier cold-starts can fail the first DB connection during build; `lib/games.ts` retries with backoff, and homepage/sitemap are ISR (`revalidate`) so they self-heal at runtime
-- `NEXT_PUBLIC_SITE_URL` 未配置时会用 Vercel 提供的域名兜底，本地才回落到 `localhost:3000`；缺失时不要直接部署，先确认产物里的 canonical 不是 localhost。
-- `CRON_SECRET` 配置后 cron 只认 `Authorization: Bearer`；未配置时退回 Vercel Cron 的 UA 识别（UA 可伪造，生产必须配置）。
-
-### 反爬 / Cloudflare（2026-11-28 更新）
-- 生产域名 `sskche.com`（2026-12-10 从 `galgame.krzvv.com` 迁出）托管在自有服务器 `46.250.228.163`（Coolify Docker standalone），Cloudflare `sskche.com` zone 橙云代理（A 记录 `46.250.228.163`），SSL/TLS 模式 **Full (strict)**。已从 Vercel（Free 额度触发 402 DEPLOYMENT_DISABLED）迁出。
-- **Bot Fight Mode 已关闭（`fight_mode=false`）**：Free 版 BFM 会误杀 Bingbot 及国内手机访客；改由自定义 WAF 规则拦截未验证爬虫 UA，同时豁免 `cf.client.bot` 且不强制 `sec-fetch-mode`（避免误杀 QQ 浏览器/国产移动 WebView）。
-- 日常增量同步（`/api/cron/sync-content`）由 Coolify Scheduled Task 每天 `0 19 * * *`（北京时间 03:00）调用本机容器 `http://127.0.0.1:3000/api/cron/sync-content` 执行，`CONTENT_SOURCE_API_URL` 走同网络内网 `http://backend:3111/api/posts/latest`。
-- 不要开 `ai_bots_protection=block`：它与 `ai_training` 联动，会让 Cloudflare 重写 robots.txt，对 SEO 有代价。
-
-### Code Conventions
-- Path alias: `@/*` maps to `./*`
-- Tailwind v4 uses `@import "tailwindcss"` and `@theme inline` in CSS, not JS config
-- **Tailwind v4 不再支持 `[--var]` 简写**（v3 写法），CSS 变量必须注册进 `@theme inline` 后用命名 utility（`text-ink-strong`、`bg-accent`），或使用 `(--var)` 语法。旧写法会生成非法 CSS 且 lint/tsc 都不报。
-- ESLint uses flat config format (`eslint.config.mjs`)
-- Scripts are `.mjs` files using ESM
-
-### Data Flow
-1. `lib/db.ts` creates libSQL client from env vars
-2. `lib/games.ts` queries DB; `cache()` 只做**单次请求内**去重，不是跨请求缓存（跨请求靠 ISR）
-3. `app/[slug]/page.tsx` renders catalog pages on demand with ISR and returns 404 for unknown slugs
-4. Runtime pages only expose catalog fields from `games`; automated or fallback guide generation is intentionally disabled
-5. `games` 每个 `source_id` 只允许一行（`UNIQUE INDEX idx_games_source_id`）。同步按 source_id 原地更新，slug 保持稳定；不要改回“用 slug 当冲突键”的写法。
+- **Tailwind v4 写法**：CSS 变量必须注册在 `@theme inline` 后用命名 utility，或用 `(--var)` 语法；禁止 `[--var]` 旧写法，因为会生成非法 CSS 且 `lint`/`tsc` 均不报错。
+- **数据库写入键**：`games` 表以 `source_id` 为唯一索引（`idx_games_source_id`），同步时按 `source_id` 原地更新并保持 `slug` 稳定，不要改回用 `slug` 当冲突键。
+- **内容与收录策略**：`pnpm build` 仅构建页面，不做数据同步；日常增量同步由 Coolify Scheduled Task 每日 03:00 调容器内网 `http://127.0.0.1:3000/api/cron/sync-content` 完成；`CRON_SECRET` 必须走 `Authorization: Bearer`。作品档案页保持 `noindex, follow`。
+- **Cloudflare 防护禁忌**：保持 `fight_mode=false`（Free 版 BFM 会误杀 Bingbot 与国内手机访客）与 `ai_bots_protection=block` 关闭（会改写 `robots.txt`），由自定义 WAF 规则拦截恶意爬虫并豁免 `cf.client.bot`。
+- 遵守工作区根目录 `../AGENTS.md`：本地验证通过后直接暂存本次改动 `commit` / `push` 并检查 CI。
