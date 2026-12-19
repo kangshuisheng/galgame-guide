@@ -8,10 +8,10 @@ export const config = {
 };
 
 const ALLOWED_SEARCH_BOTS =
-  /(bingbot|googlebot|yandex|oai-searchbot|perplexitybot|duckduckbot|applebot|baiduspider|sogou)/i;
+  /(bingbot|googlebot|yandex|oai-searchbot|chatgpt-user|perplexitybot|perplexity-user|claude-searchbot|claude-user|duckduckbot|applebot(?!-extended)|baiduspider|sogou)/i;
 
 const BLOCKED_SCRAPER_UA =
-  /(ahrefsbot|semrushbot|mj12bot|dotbot|blexbot|bytespider|petalbot|dataforseobot|megaindex|meta-externalagent|meta-webindexer|gptbot|claudebot|ccbot|sqlmap|nuclei|nikto|nmap|masscan|zgrab|wpscan|burpsuite|acunetix|nessus|scrapy|python-requests|python-urllib|httpx|aiohttp|curl\/|wget\/|go-http-client|headlesschrome|playwright|puppeteer|phantomjs)/i;
+  /(ahrefsbot|semrushbot|mj12bot|dotbot|blexbot|bytespider|petalbot|dataforseobot|megaindex|meta-externalagent|meta-webindexer|gptbot|claudebot|ccbot|google-extended|applebot-extended|amazonbot|sqlmap|nuclei|nikto|nmap|masscan|zgrab|wpscan|burpsuite|acunetix|nessus|scrapy|python-requests|python-urllib|httpx|aiohttp|curl\/|wget\/|go-http-client|headlesschrome|playwright|puppeteer|phantomjs)/i;
 
 const HONEYPOT_HEADERS = {
   "Cache-Control": "no-store",
