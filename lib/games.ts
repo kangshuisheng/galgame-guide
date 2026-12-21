@@ -257,7 +257,7 @@ const getGamesCacheEntry = cache(async (): Promise<GamesCacheEntry> => {
   gamesGlobal.__sskcheGamesInFlight = safeQuery(
     async () => {
       const result = await db.execute(
-        "SELECT source_id, slug, title, summary, tags, views, created_at, updated_at, source_hash, ai_intro, ai_points, ai_generated_at FROM games ORDER BY published_at DESC",
+        "SELECT source_id, slug, title, summary, tags, views, created_at, updated_at, source_hash, ai_intro, ai_points, ai_generated_at, detail, metadata FROM games ORDER BY published_at DESC",
       );
       const cleanRows = result.rows.filter(
         (row) =>
