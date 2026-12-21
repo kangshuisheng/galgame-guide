@@ -27,6 +27,12 @@ export type GameRow = {
   created_at: string;
   updated_at: string;
   published_at: string;
+  /**
+   * 2026-12-21 新增：主站单篇接口返回的完整正文（清洗后）与结构化元数据。
+   * `latest` 接口不含正文，旧链路把标题当 summary，导致作品页全是空壳。
+   */
+  detail?: string | null;
+  metadata?: string | null;
 };
 
 export type GuideRow = {

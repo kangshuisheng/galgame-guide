@@ -8,10 +8,10 @@ import { MainSiteCta, MobileStickyCta } from "@/components/main-site-cta";
 import { RelatedGames } from "@/components/related-games";
 import { CatMascot } from "@/components/review/cat-mascot";
 import { splitParagraphs } from "@/lib/content-clean";
+import { buildDisplaySpecs } from "@/lib/game-specs";
 import {
   getAllGames,
   getGameBySlug,
-  isGameIndexable,
 } from "@/lib/games";
 import { getRelatedGames } from "@/lib/related-games";
 import { getReviewForGame } from "@/lib/review/reviews";
@@ -33,15 +33,14 @@ export const revalidate = 86400;
  * 每个请求都重新 SSR，响应头是 `private, no-store`，Vercel CDN 一律不缓存。
  * 给出参数后路由变成 ISR —— 预渲染的走 CDN，其余参数首次访问后同样被缓存。
  *
- * 只预渲染 500 个而不是全部 3,876 个：构建时长和产物体积都可控，长尾页面
- * 第一次被访问时生成并缓存，对爬虫和用户的效果一样。
+ * 只预渲染 500 个：构建时长和产物体积都可控，长尾页面首次访问后生成并缓存。
+ * 作品页 2026-12-21 起统一 noindex，这里仅为访问速度与 ISR 缓存服务用户。
  */
 const PRERENDER_LIMIT = 500;
 
 export async function generateStaticParams() {
   const games = await getAllGames();
   return [...games]
-    .filter(isGameIndexable)
     .sort((a, b) => Number(Boolean(b.aiIntro)) - Number(Boolean(a.aiIntro)) || b.views - a.views)
     .slice(0, PRERENDER_LIMIT)
     .map((game) => ({ slug: game.slug }));
@@ -70,10 +69,10 @@ export async function generateMetadata({
     description,
     keywords: buildGameKeywords(game),
     alternates: { canonical },
-    // 质量门槛 + 100% SFW：仅充实的作品资料页放开索引，其余暂时 noindex, follow。
-    robots: isGameIndexable(game)
-      ? { index: true, follow: true }
-      : { index: false, follow: true },
+    // 2026-12-21 索引面收窄：作品档案页统一 noindex, follow（对齐 AGENTS.md
+    // 硬边界 + GSC 363 已索引却零展示的教训）。作品页保留给用户和权重传递，
+    // 但不再作为搜索入口；可索引面收拢到 review / guide / 静态页。
+    robots: { index: false, follow: true },
     openGraph: {
       title,
       description,
@@ -238,6 +237,12 @@ export default async function GamePage({
             <section className="miao-paper miao-facts">
               <h2>收录信息</h2>
               <dl>
+                {buildDisplaySpecs(game.metadata).map((spec) => (
+                  <div key={spec.label}>
+                    <dt>{spec.label}</dt>
+                    <dd>{spec.value}</dd>
+                  </div>
+                ))}
                 <div>
                   <dt>热度</dt>
                   <dd>{game.views.toLocaleString()}</dd>

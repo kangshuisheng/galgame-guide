@@ -48,6 +48,19 @@ async function main() {
   await db.execute(`CREATE INDEX IF NOT EXISTS idx_games_slug ON games(slug)`);
   await db.execute(`CREATE INDEX IF NOT EXISTS idx_games_views ON games(views DESC)`);
 
+  // 2026-12-21：主站真实正文与结构化元数据。用 ALTER 而非重建，保护既有 5,122 行。
+  // libsql/Turso 不支持 IF NOT EXISTS 列，靠 PRAGMA 探测避免重复加列报错。
+  const columns = await db.execute("PRAGMA table_info(games)");
+  const existing = new Set(columns.rows.map((r) => String(r.name)));
+  if (!existing.has("detail")) {
+    await db.execute("ALTER TABLE games ADD COLUMN detail TEXT");
+    console.log("[DB] Added games.detail");
+  }
+  if (!existing.has("metadata")) {
+    await db.execute("ALTER TABLE games ADD COLUMN metadata TEXT");
+    console.log("[DB] Added games.metadata");
+  }
+
   // guides 表已于 2026-10-31 删除：3,818 行全部是 provider=fallback-batch、
   // model=rich-template 的 AI 生成内容，应用从未读取过。站点定位也从「攻略站」
   // 改成「作品资料库」，不再有生成攻略的环节，所以这里也不再建表。

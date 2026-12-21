@@ -19,7 +19,8 @@
     "review:init": "node scripts/review/init-db.mjs",
     "review:seed": "node scripts/review/seed-pilot.mjs",
     "review:validate": "node scripts/review/validate.mjs",
-    "review:research": "node scripts/review/research.mjs"
+    "review:research": "node scripts/review/research.mjs",
+    "detail:backfill": "node scripts/backfill-details.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.17.2",

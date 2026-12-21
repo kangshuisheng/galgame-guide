@@ -13,7 +13,7 @@ import {
   isHardNsfwSlug,
   isHardNsfwTitle,
 } from "@/lib/sfw-guard.mjs";
-import type { GameRecord } from "@/lib/types/game";
+import type { GameMetadata, GameRecord } from "@/lib/types/game";
 
 type RawRow = Record<string, unknown>;
 
@@ -24,6 +24,23 @@ function parseTags(raw: unknown): string[] {
     return Array.isArray(parsed) ? parsed.map((item) => String(item)) : [];
   } catch {
     return text.split(",");
+  }
+}
+
+/** 解析主站结构化元数据；只保留非空字符串，避免脏 JSON 进页面。 */
+function parseMetadata(raw: unknown): GameMetadata | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(String(raw));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    const result: GameMetadata = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      if (typeof value === "string" && value.trim()) result[key] = value.trim();
+      else if (typeof value === "number") result[key] = String(value);
+    }
+    return Object.keys(result).length > 0 ? result : null;
+  } catch {
+    return null;
   }
 }
 
@@ -70,6 +87,10 @@ const mapRowToGame = (row: RawRow, allowedTags: Set<string>): GameRecord => {
     aiIntro: parseAiIntro(row.ai_intro),
     aiPoints: parseAiPoints(row.ai_points),
     aiGeneratedAt: row.ai_generated_at ? String(row.ai_generated_at) : null,
+    // 真实正文读取层清洗：SFW 黑名单逐句过滤，与 summary 共用同一套逻辑，
+    // 上游哪天被污染也不会把成人词漏进 100% SFW 的卫星站。
+    detail: row.detail ? buildSummaryText(String(row.detail)) || null : null,
+    metadata: parseMetadata(row.metadata),
   };
 };
 

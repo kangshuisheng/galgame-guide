@@ -52,4 +52,25 @@ export interface GameRecord {
   aiPoints: string[];
   /** 生成时间，用作 sitemap 的 lastModified，让爬虫看到「每天在更新」 */
   aiGeneratedAt: string | null;
+  /**
+   * 2026-12-21 新增：主站单篇正文（原文，读取层再清洗）。
+   * 旧行只有标题摘要，detail 为空时页面回退到 aiIntro/summary。
+   */
+  detail: string | null;
+  /** 结构化规格（开发商/分辨率/时长/体积/渲染风格等），来自 video_metadata */
+  metadata: GameMetadata | null;
+}
+
+export interface GameMetadata {
+  author?: string;
+  character?: string;
+  source?: string;
+  motion_type?: string;
+  clothing?: string;
+  scene_type?: string;
+  resolution?: string;
+  file_size?: string;
+  duration?: string;
+  render_style?: string;
+  [key: string]: string | undefined;
 }

@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { CatMascot } from "@/components/review/cat-mascot";
 import { ScoreBars } from "@/components/review/score-bars";
 import { absoluteUrl, reviewBrand, siteConfig } from "@/lib/config";
+import { buildDisplaySpecs } from "@/lib/game-specs";
 import { getAllGames } from "@/lib/games";
 import { getAllGuideArticles } from "@/lib/guide/articles";
 import { getReviewBySlug, getReviewSlugs } from "@/lib/review/reviews";
@@ -392,6 +393,12 @@ export default async function ReviewDetailPage({
             <section className="review-paper review-fact-card">
               <h2>作品小档案</h2>
               <dl>
+                {buildDisplaySpecs(matchedGame?.metadata).map((spec) => (
+                  <div key={spec.label}>
+                    <dt>{spec.label}</dt>
+                    <dd>{spec.value}</dd>
+                  </div>
+                ))}
                 <div>
                   <dt>开发商</dt>
                   <dd>{review.developer}</dd>
