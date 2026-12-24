@@ -1,7 +1,28 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { goneSlugs } from "@/lib/generated-gone-slugs";
 import { slugRedirects } from "@/lib/generated-redirects";
+import { isDirtyArchiveSlug, isHardNsfwSlug } from "@/lib/sfw-guard.mjs";
+
+const RESERVED_TOP_LEVEL = new Set([
+  "archive",
+  "review",
+  "guide",
+  "about",
+  "contact",
+  "privacy",
+  "terms",
+  "sitemap.xml",
+]);
+
+const GONE_HEADERS = {
+  "Cache-Control": "public, max-age=86400",
+  "X-Robots-Tag": "noindex",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "SAMEORIGIN",
+} as const;
 
 export const config = {
   matcher: ["/((?!api|_next|static|go|favicon.ico|robots.txt|indexnow-key.txt).*)"],
@@ -62,6 +83,15 @@ export function proxy(request: NextRequest) {
 
   const slug = pathname.slice(1);
   if (!slug) return withSecurityHeaders(NextResponse.next());
+
+  if (!RESERVED_TOP_LEVEL.has(slug)) {
+    if (goneSlugs.has(slug) || isHardNsfwSlug(slug) || isDirtyArchiveSlug(slug)) {
+      return new NextResponse("410 Gone", {
+        status: 410,
+        headers: GONE_HEADERS,
+      });
+    }
+  }
 
   const target = slugRedirects[slug];
   if (!target) return withSecurityHeaders(NextResponse.next());

@@ -23,8 +23,9 @@ yarn-error.log*
 # Generated data
 data/generated/
 
-# Generated redirects (contains slugified titles; built on-demand)
+# Generated redirects & gone lists (contains slugified titles; built on-demand)
 lib/generated-redirects.ts
+lib/generated-gone-slugs.ts
 
 # Audit/build logs (may contain slug/title lists)
 audit-report.json
