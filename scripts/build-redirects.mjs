@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import nextEnv from "@next/env";
 import { createClient } from "@libsql/client";
+import { isDirtyArchiveSlug, isHardNsfwSlug, isHardNsfwTitle } from "../lib/sfw-guard.mjs";
 
 const { loadEnvConfig } = nextEnv;
 const projectRoot = process.cwd();
@@ -30,21 +31,35 @@ async function main() {
 
   const db = createClient({ url: config.dbUrl, authToken: config.dbToken });
 
-  console.log("[Redirects] Loading slug_redirects from database...");
-  const result = await db.execute(`
-    SELECT old_slug, new_slug FROM slug_redirects ORDER BY old_slug
-  `);
+  console.log("[Redirects] Loading slug_redirects and clean SFW targets from database...");
+  const [gamesResult, result] = await Promise.all([
+    db.execute(`SELECT slug, title FROM games`),
+    db.execute(`SELECT old_slug, new_slug FROM slug_redirects ORDER BY old_slug`),
+  ]);
+
+  const validTargets = new Set();
+  for (const row of gamesResult.rows) {
+    const slug = String(row.slug ?? "");
+    if (!slug) continue;
+    if (isHardNsfwSlug(slug) || isDirtyArchiveSlug(slug) || isHardNsfwTitle(row.title)) continue;
+    validTargets.add(slug);
+  }
 
   const redirects = {};
+  let skipped = 0;
   for (const row of result.rows) {
-    const oldSlug = row.old_slug;
-    const newSlug = row.new_slug;
+    const oldSlug = String(row.old_slug ?? "");
+    const newSlug = String(row.new_slug ?? "");
     if (!oldSlug || !newSlug || oldSlug === newSlug) continue;
+    if (!validTargets.has(newSlug)) {
+      skipped += 1;
+      continue;
+    }
     redirects[oldSlug] = newSlug;
   }
 
   const entries = Object.entries(redirects);
-  console.log(`[Redirects] Found ${entries.length} redirect(s).`);
+  console.log(`[Redirects] Kept ${entries.length} clean redirect(s), skipped ${skipped} dead/NSFW target(s).`);
 
   const lines = entries
     .map(([oldSlug, newSlug]) => `  ${JSON.stringify(oldSlug)}: ${JSON.stringify(newSlug)},`)

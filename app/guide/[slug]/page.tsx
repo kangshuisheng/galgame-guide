@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { absoluteUrl, reviewBrand, siteConfig } from "@/lib/config";
-import { getAllGames, isGameIndexable } from "@/lib/games";
 import {
   getAllGuideArticles,
   getGuideArticleBySlug,
@@ -36,12 +35,7 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const article = await getGuideArticleBySlug(slug);
-  if (!article) {
-    return {
-      title: "未找到教程",
-      robots: { index: false, follow: false },
-    };
-  }
+  if (!article) notFound();
 
   return {
     title: article.title,
@@ -62,10 +56,9 @@ export default async function GuideArticlePage({ params }: PageProps) {
   const article = await getGuideArticleBySlug(slug);
   if (!article) notFound();
 
-  const [allArticles, allReviews, allGames] = await Promise.all([
+  const [allArticles, allReviews] = await Promise.all([
     getAllGuideArticles(),
     getAllReviews(),
-    getAllGames(),
   ]);
   const related = allArticles
     .filter((item) => item.slug !== article.slug)
@@ -73,12 +66,6 @@ export default async function GuideArticlePage({ params }: PageProps) {
   const topReviews = [...allReviews]
     .sort((left, right) => right.overall - left.overall)
     .slice(0, 4);
-  const indexableGames = allGames.filter(isGameIndexable);
-  const relatedGames = [
-    ...(indexableGames.length > 0 ? indexableGames : allGames),
-  ]
-    .sort((left, right) => right.views - left.views)
-    .slice(0, 6);
 
   const canonical = absoluteUrl(`/guide/${article.slug}`);
   const homeUrl = absoluteUrl("/");
@@ -248,30 +235,6 @@ export default async function GuideArticlePage({ params }: PageProps) {
           </section>
         )}
 
-        {relatedGames.length > 0 && (
-          <section
-            className="miao-hub-section"
-            aria-labelledby="guide-related-games"
-          >
-            <div className="miao-paper miao-legal">
-              <h2 id="guide-related-games">热门作品资料</h2>
-              <ul>
-                {relatedGames.map((game) => (
-                  <li key={game.slug}>
-                    <Link href={`/${game.slug}`} className="miao-section-link">
-                      {game.title}
-                    </Link>
-                  </li>
-                ))}
-                <li>
-                  <Link href="/archive" className="miao-section-link">
-                    浏览完整作品资料库 →
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </section>
-        )}
       </div>
     </main>
   );

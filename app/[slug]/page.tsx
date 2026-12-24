@@ -202,12 +202,12 @@ export default async function GamePage({
             <section className="miao-detail-section">
               <SectionHeading>关于这份资料</SectionHeading>
               <p className="miao-detail-note">
-                作品名称、简介与版本信息整理自开发商、发行方和商店页面的公开资料。
-                发现资料错漏，欢迎通过本站{" "}
+                作品名称、简介与版本信息整理自公开资料索引，仅供参考，官方信息请以开发商与发行方页面为准。
+                发现资料错漏，欢迎参阅本站{" "}
                 <Link href="/contact" className="miao-section-link">
                   免责与反馈说明
                 </Link>{" "}
-                联系我们核实修订。
+                。
               </p>
             </section>
           </article>

@@ -45,7 +45,7 @@ export function BookmarkHint({ variant = "inline" }: { variant?: "inline" | "foo
       <div className="miao-bookmark miao-bookmark--footer">
         <p className="miao-bookmark-title">收藏本站</p>
         <p className="miao-bookmark-desc">
-          本站的流量全靠搜索结果，哪天搜不到了就是真的没了。
+          收藏常用地址，方便下次快速查阅评测与新手排障指南。
         </p>
         {address}
       </div>
@@ -55,14 +55,13 @@ export function BookmarkHint({ variant = "inline" }: { variant?: "inline" | "foo
   return (
     <section className="miao-bookmark">
       <div>
-        <h2 className="miao-bookmark-title">怕下次找不到？</h2>
+        <h2 className="miao-bookmark-title">收藏以便随时回访</h2>
         <p className="miao-bookmark-desc">
-          本站的内容全靠搜索结果显示，哪天搜不到了就是真的没了。花两秒存下来：
-          按{" "}
+          如果这份评测或指南帮到你，可以按{" "}
           <kbd>Ctrl + D</kbd>{" "}
-          收藏（Mac 用{" "}
+          加入书签（Mac 用{" "}
           <kbd>⌘ + D</kbd>
-          ），或者点右边复制地址。
+          ），或者点右边复制本站地址。
         </p>
       </div>
       {address}

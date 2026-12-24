@@ -5,7 +5,8 @@ import { BookmarkHint } from "@/components/bookmark-hint";
 import { GameCard } from "@/components/game-card";
 import { CatMascot } from "@/components/review/cat-mascot";
 import { siteConfig } from "@/lib/config";
-import { getAllGames, getFeaturedGames, getTopTags } from "@/lib/games";
+import { getAllGames, getFeaturedGames } from "@/lib/games";
+import { getAllGuideArticles } from "@/lib/guide/articles";
 import { getAllReviews } from "@/lib/review/reviews";
 import {
   buildCanonicalPath,
@@ -34,14 +35,18 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [featuredGames, allGames, topTags, reviews] = await Promise.all([
+  const [featuredGames, allGames, reviews, guideArticles] = await Promise.all([
     getFeaturedGames(6),
     getAllGames(),
-    getTopTags(10),
     getAllReviews(),
+    getAllGuideArticles(),
   ]);
   const reviewCount = reviews.length;
-  const topReview = [...reviews].sort((left, right) => right.overall - left.overall)[0];
+  const featuredReviews = [...reviews]
+    .sort((left, right) => right.overall - left.overall)
+    .slice(0, 6);
+  const topReview = featuredReviews[0];
+  const featuredGuides = guideArticles.slice(0, 4);
   const reviewByGuide = new Map(
     reviews
       .filter((review) => review.guideSlug)
@@ -52,7 +57,7 @@ export default async function HomePage() {
   // Sort by updatedAt for recent list
   const recentGames = [...allGames]
     .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-    .slice(0, 12);
+    .slice(0, 8);
 
   const homeFaqs: Array<[string, string]> = [
     [
@@ -107,11 +112,11 @@ export default async function HomePage() {
         ],
         mainEntity: {
           "@type": "ItemList",
-          itemListElement: featuredGames.map((game, index) => ({
+          itemListElement: featuredReviews.map((review, index) => ({
             "@type": "ListItem",
             position: index + 1,
-            url: `${siteConfig.siteUrl}/${game.slug}`,
-            name: game.title,
+            url: `${siteConfig.siteUrl}/review/${review.slug}`,
+            name: `${review.title} — ${review.reviewTitle}`,
           })),
         },
       },
@@ -161,14 +166,17 @@ export default async function HomePage() {
               <button className="miao-search-button">搜作品</button>
             </form>
 
-            <div className="miao-tag-row" aria-label="热门标签">
-              {topTags.map((item) => (
+            <div className="miao-tag-row" aria-label="精选栏目">
+              <Link href="/review" className="miao-tag">
+                精选评测 · {reviewCount} 篇
+              </Link>
+              {featuredGuides.map((guide) => (
                 <Link
-                  key={item.name}
-                  href={`/archive?tag=${encodeURIComponent(item.name)}`}
+                  key={guide.slug}
+                  href={`/guide/${guide.slug}`}
                   className="miao-tag"
                 >
-                  {item.name} · {item.count}
+                  {guide.title.length > 14 ? `${guide.title.slice(0, 14)}…` : guide.title}
                 </Link>
               ))}
             </div>
@@ -224,6 +232,69 @@ export default async function HomePage() {
             </div>
           </Link>
         </section>
+
+        {featuredReviews.length > 0 && (
+          <section className="miao-section" aria-labelledby="featured-reviews">
+            <div className="miao-section-head">
+              <div>
+                <span className="miao-kicker">编辑严选 · 快车评测</span>
+                <h2 id="featured-reviews" className="miao-section-title">高分经典深度评测</h2>
+              </div>
+              <Link href="/review" className="miao-section-link">
+                看全部 {reviewCount} 篇评测 →
+              </Link>
+            </div>
+            <div className="miao-game-grid">
+              {featuredReviews.map((review) => (
+                <Link
+                  key={review.slug}
+                  href={`/review/${review.slug}`}
+                  className="miao-paper miao-review-teaser"
+                >
+                  <span className="miao-review-teaser-kicker">
+                    {review.developer}{review.vndbId ? ` · VNDB ${review.vndbId}` : ""}
+                  </span>
+                  <h3 className="miao-review-teaser-title">{review.title}</h3>
+                  <p className="miao-review-teaser-verdict">{review.verdict}</p>
+                  <div className="miao-review-teaser-row">
+                    <span className="miao-review-stamp">
+                      <strong>{review.overall.toFixed(1)}</strong>
+                      <small>评分</small>
+                    </span>
+                    <span className="miao-review-teaser-link">阅读评测 →</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {featuredGuides.length > 0 && (
+          <section className="miao-section" aria-labelledby="featured-guides">
+            <div className="miao-section-head">
+              <div>
+                <span className="miao-kicker">实用专栏 · 新手指南</span>
+                <h2 id="featured-guides" className="miao-section-title">运行与排障指南</h2>
+              </div>
+              <Link href="/guide" className="miao-section-link">
+                全部指南 →
+              </Link>
+            </div>
+            <div className="miao-game-grid">
+              {featuredGuides.map((guide) => (
+                <Link
+                  key={guide.slug}
+                  href={`/guide/${guide.slug}`}
+                  className="miao-paper miao-review-teaser"
+                >
+                  <span className="miao-review-teaser-kicker">GUIDE · 专题教程</span>
+                  <h3 className="miao-review-teaser-title">{guide.title}</h3>
+                  <p className="miao-review-teaser-verdict">{guide.summary}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section id="hot-list" className="miao-section">
           <div className="miao-section-head">

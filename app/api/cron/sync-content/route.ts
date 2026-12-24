@@ -5,7 +5,6 @@ import { NextResponse } from "next/server";
 import { siteConfig } from "@/lib/config";
 import { db } from "@/lib/db";
 import { invalidateGamesCache } from "@/lib/games";
-import { submitSlugs } from "@/lib/indexnow.mjs";
 import { isCronAuthorized } from "@/lib/intro/cron.mjs";
 import { runCatalogSync } from "@/lib/sync/engine.mjs";
 
@@ -55,18 +54,9 @@ export async function GET(request: Request) {
       revalidatePath("/archive");
       revalidatePath("/sitemap.xml");
 
-      // 作品页是 24h 的 ISR 缓存，新增/更新的帖子必须逐个失效，
-      // 否则新页面的内容要等一天才生效。
+      // 作品页是 24h 的 ISR 缓存，新增/更新的帖子逐个失效。
+      // 作品详情页已设为 noindex，不再向 IndexNow 推送避免制造矛盾信号。
       for (const slug of stats.changedSlugs) revalidatePath(`/${slug}`);
-
-      // 新增/更新过的作品页主动推给 Bing。只推本次真写库的 slug ——
-      // 重复提交未变更的 URL 会被 IndexNow 判滥用。
-      await submitSlugs({
-        siteUrl: siteConfig.siteUrl,
-        key: siteConfig.indexNowKey,
-        slugs: stats.changedSlugs,
-        log: (message) => console.log(message),
-      });
     }
 
     const durationMs = Date.now() - startedAt;

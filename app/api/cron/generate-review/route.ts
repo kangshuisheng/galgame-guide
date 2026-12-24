@@ -1,11 +1,9 @@
-import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { siteConfig } from "@/lib/config";
 import { db } from "@/lib/db";
 import { invalidateGamesCache } from "@/lib/games";
-import { submitUrls } from "@/lib/indexnow.mjs";
 import { isCronAuthorized } from "@/lib/intro/cron.mjs";
 import { runReviewGeneration } from "@/lib/review/generator.mjs";
 import { invalidateReviewsCache } from "@/lib/review/reviews";
@@ -37,26 +35,10 @@ export async function GET(request: Request) {
     });
 
     if (!dryRun && stats.written > 0) {
+      // 新生成评测以 draft 状态入库待人工审核，不再自动公开或推送 IndexNow。
       invalidateReviewsCache();
       invalidateGamesCache();
-      revalidatePath("/");
-      revalidatePath("/review");
-      revalidatePath("/sitemap.xml");
-      const notifyPaths: string[] = [];
-      for (const item of stats.writtenReviews) {
-        revalidatePath(`/review/${item.slug}`);
-        notifyPaths.push(`/review/${item.slug}`);
-        if (item.guideSlug) {
-          revalidatePath(`/${item.guideSlug}`);
-          notifyPaths.push(`/${item.guideSlug}`);
-        }
-      }
-      await submitUrls({
-        siteUrl: siteConfig.siteUrl,
-        key: siteConfig.indexNowKey,
-        paths: notifyPaths,
-        log: (message) => console.log(message),
-      });
+      console.log(`[Cron] generate-review queued ${stats.written} draft review(s) for editorial QA.`);
     }
 
     const durationMs = Date.now() - startedAt;

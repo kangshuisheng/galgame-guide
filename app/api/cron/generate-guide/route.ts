@@ -1,4 +1,3 @@
-import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -6,7 +5,6 @@ import { siteConfig } from "@/lib/config";
 import { db } from "@/lib/db";
 import { invalidateGuidesCache } from "@/lib/guide/articles";
 import { runGuideGeneration } from "@/lib/guide/generator.mjs";
-import { submitUrls } from "@/lib/indexnow.mjs";
 import { isCronAuthorized } from "@/lib/intro/cron.mjs";
 
 export const maxDuration = 300;
@@ -36,34 +34,17 @@ export async function GET(request: Request) {
       log: (message) => console.log(message),
     });
 
-    let indexNow: {
-      ok: boolean;
-      submitted: number;
-      status: number;
-      message?: string;
-    } | null = null;
-
     if (!dryRun && stats.written > 0) {
+      // 新生成指南以 draft 状态入库待人工审核，不再自动公开或推送 IndexNow。
       invalidateGuidesCache();
-      revalidatePath("/");
-      revalidatePath("/guide");
-      revalidatePath("/sitemap.xml");
-      const guidePaths = stats.writtenGuides.map((g) => `/guide/${g.slug}`);
-      for (const p of guidePaths) revalidatePath(p);
-      indexNow = await submitUrls({
-        siteUrl: siteConfig.siteUrl,
-        key: siteConfig.indexNowKey,
-        paths: ["/guide", ...guidePaths],
-        log: (message) => console.log(message),
-      });
+      console.log(`[Cron] generate-guide queued ${stats.written} draft guide(s) for editorial QA.`);
     }
 
     const durationMs = Date.now() - startedAt;
-    console.log("[Cron] generate-guide done:", { ...stats, indexNow, durationMs });
+    console.log("[Cron] generate-guide done:", { ...stats, durationMs });
     return NextResponse.json({
       ok: true,
       ...stats,
-      indexNow,
       durationMs,
       generatedAt: new Date().toISOString(),
     });
